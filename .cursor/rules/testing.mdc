@@ -1,0 +1,17 @@
+---
+description: Testing conventions for Vitest, Testing Library, and Playwright.
+globs: "**/*.{test,spec}.{ts,tsx}",e2e/**/*,src/**/__fixtures__/**/*
+alwaysApply: false
+---
+
+# NextPart — testing
+
+- Unit/integration: **Vitest**. Components: **React Testing Library**. Browser paths from M2: **Playwright**.
+- Domain tests are mandatory for: handle/slug rules, short-code generation, part URL allowlist + normalisation, part reordering, follow token behaviour, funnel/drop-off math, middleware rewrite helpers.
+- No real network in unit tests. oEmbed/OG fixtures live in `src/modules/oembed/__fixtures__/`. Inject a fake `Mailer` and a fake clock.
+- CI must pass with Instagram oEmbed disabled (no Meta token). Do not record secrets in fixtures; sanitise example payloads.
+- Prefer testing public functions in `src/modules/*` over testing Route Handlers through heavy Next internals. For server actions, test the domain function they call.
+- Public-page e2e (M2+): published series renders parts in order; unpublished/unknown slugs 404; short link 302s to `/@handle/slug`; localStorage progress shows a continue CTA after a part click (JS on); core list still visible with JS blocked if you add that check.
+- Follow e2e (M3): submit email → pending state does not appear as a public subscriber count if you show counts; confirm token activates; unsubscribe stops further sends. Drive tokens from the database in e2e rather than hitting Resend.
+- Name tests after behaviour (`rejects non-allowlisted hosts`, `funnel drop-off between part 2 and 3`). Keep them deterministic.
+- After schema changes, update fixtures and seed helpers. Never point tests at production.

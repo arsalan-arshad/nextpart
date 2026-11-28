@@ -1,0 +1,29 @@
+---
+description: Core NextPart conventions, stack, scope, and non-negotiables. Apply to all work.
+alwaysApply: true
+---
+
+# NextPart — general
+
+Read `AGENTS.md` and the docs named in the current `prompts/*.md` before changing code.
+
+You are building **NextPart** for Arsalan (solo, near-zero budget). Keep it simple, typed, and cheap. Do not swap the stack (Next.js App Router, TypeScript, Tailwind, shadcn/ui, Postgres, Drizzle, Auth.js magic links, Resend, Railway, pnpm, Node 22) unless he asks.
+
+## Scope
+
+- Stay inside the current milestone prompt. Do not pull in Telegram, payments, team features, scraping, or CreatorOps.
+- MVP: creators paste their own Instagram / TikTok / YouTube links. Manual title + cover if oEmbed/OG fails.
+- Later this app merges into CreatorOps. Keep domain logic in `src/modules/*` with no Next.js, React, Resend, or branding imports. Branding lives in `src/config/brand.ts`. Hosts come from env, not hard-coded strings.
+
+## Non-negotiables
+
+- Never scrape Instagram, TikTok, or YouTube. Never use unofficial private APIs. Never download or proxy video files.
+- Never create `app/@[handle]/` — `@` folders are Next.js parallel routes. Public `/@handle/slug` URLs are middleware rewrites to `app/u/[handle]/...`.
+- No secrets in git. `.env.example` has keys and comments only. Validate env with Zod.
+- Viewer progress is localStorage only. No viewer accounts. No raw IP storage. Follow email is double opt-in with unsubscribe.
+- Licence is AGPL-3.0-or-later. Prefer MIT/BSD/Apache dependencies.
+- Do not deploy, publish, or send real mail to the public. Prepare the work and leave a note for Arsalan.
+
+## Quality
+
+TypeScript strict, no `any`, Zod at the edges, Conventional Commits. If behaviour in `docs/*` changes, update the docs in the same change. Definition of done is in `AGENTS.md` §10.

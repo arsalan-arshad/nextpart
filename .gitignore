@@ -1,0 +1,32 @@
+# Dependencies and build
+node_modules/
+.pnpm-store/
+dist/
+build/
+out/
+.next/
+coverage/
+
+# Env and secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Tooling / OS
+.DS_Store
+*.log
+.idea/
+.vscode/
+.turbo/
+*.tsbuildinfo
+
+# Test artefacts
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Uploads and local data
+/tmp/
+/uploads/

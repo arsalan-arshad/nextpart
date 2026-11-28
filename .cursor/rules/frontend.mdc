@@ -1,0 +1,24 @@
+---
+description: Frontend conventions for Next.js App Router, Tailwind, and shadcn/ui.
+globs: app/**/*.{ts,tsx},components/**/*.{ts,tsx},src/lib/**/*.{ts,tsx},src/config/**/*.{ts,tsx},middleware.ts
+alwaysApply: false
+---
+
+# NextPart — frontend
+
+- App Router only. Default to Server Components. Use `"use client"` only for genuine client behaviour (localStorage progress, clipboard, QR download, sortable parts).
+- Put shadcn/ui primitives in `components/ui/`. App-specific pieces go in `components/` or colocated `_components` folders. Do not fork shadcn files unless necessary.
+- Styling: Tailwind utility classes + `cn()` helper. Keep a small, accessible, high-contrast UI that works at mobile-first 390px (Instagram in-app browser) and desktop. No animation libraries unless already added.
+- Public series pages must be usable with JS disabled for the core list of parts and outbound links. Progress ("continue from part N") may require JS; degrade to "start at part 1".
+- Routing:
+  - Marketing: `app/(marketing)/`
+  - Auth: `app/(auth)/`
+  - Dashboard: `app/(dashboard)/` — protect with Auth.js; redirect unauthenticated users to login.
+  - Public series internals: `app/u/[handle]/page.tsx` and `app/u/[handle]/[slug]/page.tsx`.
+  - Short links: `app/s/[code]/route.ts` (302 to the canonical `/@handle/slug` on the primary host).
+- Canonical public URLs: `https://nextpart.arsalandev.studio/@handle/slug`. Build them with a helper from `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_SHORT_URL`, never by concatenating raw env in components.
+- Do not iframe Instagram/TikTok in the MVP unless a later task asks and it is clearly allowed. Deep-link out with `rel="noopener noreferrer"`.
+- Images: `next/image` for uploaded or remote covers. Allow only configured remote hosts. Provide a local placeholder when the cover is missing.
+- Copy and brand name come from `src/config/brand.ts`. The public page should work as a white-label module later, so avoid painting "NextPart" into every heading in the series view (a discreet footer credit is enough).
+- Accessibility: real buttons/links, labelled inputs, visible focus, keyboard sortable parts in the dashboard, colour not the only progress signal.
+- Metadata: each public series page sets title, description, and Open Graph tags pointing at the series cover and canonical URL so a pasted short link looks decent in WhatsApp/iMessage.

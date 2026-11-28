@@ -1,0 +1,21 @@
+---
+description: Backend, database, auth, email, and platform-terms rules.
+globs: src/db/**/*,src/server/**/*,src/modules/**/*,src/email/**/*,app/api/**/*,drizzle.config.ts
+alwaysApply: false
+---
+
+# NextPart — backend and database
+
+- Postgres + **Drizzle ORM**. Schema in `src/db/schema.ts` (or split files under `src/db/schema/`). Every schema change ships a SQL migration via drizzle-kit. Never use `push` against production.
+- Columns are `snake_case`. IDs are UUIDs (`uuid` / `gen_random_uuid()`). Timestamps are `timestamptz` in UTC.
+- Tables and rules are specified in `docs/ARCHITECTURE.md`. Do not add tables outside that doc without updating it.
+- Auth is Auth.js v5 with the Drizzle adapter and the **email magic-link** provider (Resend or nodemailer via Resend SMTP). No passwords, OAuth, or social login in the MVP.
+- Server code belongs in `src/server/` and Route Handlers / server actions. Domain logic belongs in `src/modules/*` and must be importable without Next.js.
+- Validate all inputs with Zod. Allow only these part URL hosts (plus documented short-redirect hosts that resolve to them): Instagram, TikTok, YouTube.
+- oEmbed / Open Graph is best-effort and cached. Instagram oEmbed may require a Meta token; if `INSTAGRAM_OEMBED_TOKEN` is empty or the call fails, return a clear "enter title and cover" result. Time out fetches (e.g. 4s). Rate-limit per user. Never scrape HTML with a browser, and never persist raw access tokens in the database.
+- Email (Resend): double opt-in for follows. Transactional only. `EMAIL_FROM` must be a verified domain. Every follow-related email includes a one-click unsubscribe URL. Do not send mail from unit tests; inject a `Mailer` port.
+- Analytics events are append-only. Store `visitor_id` (anonymous UUID cookie), `series_id`, optional `part_id`, `event_type`, optional referrer (truncated), `created_at`. Do **not** store IP, email, or user-agent dumps. Aggregation lives in `src/modules/analytics`.
+- Rate-limit: `POST /api/t` (track), follow, magic-link request, and oEmbed preview. Fail closed on abuse (429).
+- `/s/:code` resolves only to a published series short_code in this database. No protocol-relative or external redirects.
+- Uploads (optional): images only, size cap, S3-compatible (Cloudflare R2 recommended). If storage env is missing, support a pasted cover URL only.
+- Queries for a public series should be efficient: one series + ordered parts. Index `(user_id, slug)`, unique `short_code`, `(series_id, position)`, `follows (series_id, email)`.

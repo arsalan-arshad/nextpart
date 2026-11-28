@@ -1,0 +1,159 @@
+# Deploy NextPart on Railway
+
+Primary host: **https://nextpart.arsalandev.studio**  
+Short host: **https://np.arsalandev.studio** (share links, QR, captions)
+
+Both hostnames should point at the **same** Railway service. The app chooses behaviour from `Host` and from `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_SHORT_URL`.
+
+Arsalan owns the Railway account and the `arsalandev.studio` DNS. Agents prepare the repo and the exact DNS records; they do not log into Railway or the registrar unless he asks, and they never publish or buy domains.
+
+## 1. What you need
+
+- A GitHub repo with this project (private until launch is fine)
+- A Railway project on his existing account (Hobby is enough)
+- Access to DNS for `arsalandev.studio` (registrar or wherever the zone is hosted)
+- A Resend account on the free tier, with `arsalandev.studio` verified (SPF, DKIM, and a basic DMARC record)
+- Optional: a Cloudflare R2 bucket (or other S3-compatible store) for cover uploads
+
+Local preview does not need custom domains: `http://localhost:3000` for both app and short URL is fine.
+
+## 2. Railway project
+
+1. Create a new Railway project, e.g. `nextpart`.
+2. Add a **PostgreSQL** plugin/service. Copy the `DATABASE_URL` Railway provides.
+3. Add a **GitHub** service from this repo (root is the Next.js app after M0). Railway should detect Next.js, run `pnpm install` and `pnpm build`, and start with `pnpm start` (or the default Next start).
+4. Set the Node version to **22** (Railway `NIXPACKS_NODE_VERSION=22` or a `engines` / `.nvmrc` field — keep them consistent).
+5. Add a **release command** or post-deploy step that runs migrations **before** the new web process takes traffic:
+
+   ```bash
+   pnpm db:migrate
+   ```
+
+   Never run `drizzle-kit push` in production.
+
+6. If you add the email outbox cron (M3), create a Railway Cron that `GET`s or `POST`s `/api/internal/send-outbox` on a short interval (e.g. every minute) with header `Authorization: Bearer $INTERNAL_CRON_SECRET`.
+
+### Build and start (expected)
+
+```text
+Install:  pnpm install --frozen-lockfile
+Build:    pnpm build
+Start:    pnpm start
+Release:  pnpm db:migrate
+```
+
+If the app lives at the repo root, no Nixpacks subdirectory is needed. If you later move it, set the Railway root directory accordingly.
+
+## 3. Environment variables
+
+Set these on the **web** service in Railway. See `.env.example` for the full list and comments. Production values:
+
+```text
+NODE_ENV=production
+DATABASE_URL=                 # from the Railway Postgres plugin (internal URL preferred)
+AUTH_SECRET=                  # openssl rand -base64 32
+AUTH_URL=https://nextpart.arsalandev.studio
+NEXT_PUBLIC_APP_URL=https://nextpart.arsalandev.studio
+NEXT_PUBLIC_SHORT_URL=https://np.arsalandev.studio
+RESEND_API_KEY=
+EMAIL_FROM=NextPart <noreply@arsalandev.studio>
+INSTAGRAM_OEMBED_TOKEN=       # optional; leave empty if you do not have a Meta token
+INTERNAL_CRON_SECRET=         # openssl rand -base64 32  (if outbox cron is enabled)
+
+# Optional cover uploads (Cloudflare R2 or S3-compatible)
+S3_ENDPOINT=
+S3_BUCKET=
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+S3_PUBLIC_URL=
+S3_REGION=auto
+```
+
+Notes:
+
+- Use Railway's **private/internal** `DATABASE_URL` when the web service talks to Postgres inside the same project; it is faster and free of egress surprises. The public URL is for laptops only.
+- `NEXT_PUBLIC_*` values are baked in at **build** time. If you change them, trigger a rebuild.
+- `AUTH_URL` must be the canonical https origin (the primary subdomain), not the `*.up.railway.app` URL, once custom domains work — otherwise magic-link redirect URLs will be wrong.
+- Until custom domains are live, you may temporarily set `AUTH_URL` and the public URLs to the Railway-generated `*.up.railway.app` host so you can sign in and test. Switch them the same day you attach DNS.
+
+## 4. Custom domains and DNS
+
+In Railway, open the web service → **Settings → Networking / Custom domains** and add:
+
+1. `nextpart.arsalandev.studio`
+2. `np.arsalandev.studio`
+
+Railway will show a CNAME target (typically something like `xxxxx.up.railway.app`, or a project-specific hostname they display in the UI). Use **exactly** the target Railway shows.
+
+In the `arsalandev.studio` DNS zone, create:
+
+| Type  | Name       | Target                         | TTL    |
+|-------|------------|--------------------------------|--------|
+| CNAME | `nextpart` | `<railway-target>`             | 300–3600 |
+| CNAME | `np`       | `<the same railway-target>`    | 300–3600 |
+
+Do **not** add an apex `@` record for this app. Do not point `www` unless you also add it in Railway (not required).
+
+After DNS answers, Railway issues certificates automatically. Check:
+
+```bash
+# Should eventually include the Railway CNAME target
+dig +short nextpart.arsalandev.studio CNAME
+dig +short np.arsalandev.studio CNAME
+
+curl -sI https://nextpart.arsalandev.studio
+curl -sI https://np.arsalandev.studio
+```
+
+Expect HTTP 200 on `/` for the primary host, and a 302 from `https://np.arsalandev.studio/` to the primary landing page once M2 middleware is in place (until then, both may simply serve `/`).
+
+### Common DNS pitfalls
+
+- Cloudflare "orange cloud" proxy is usually fine, but if Railway's certificate issuance fails, set the records to **DNS only** (grey cloud) until the cert is issued, then re-enable the proxy if you want it.
+- If the zone already has a conflicting `nextpart` or `np` record, replace it only after confirming it is unused.
+- Changing CNAMEs can take a few minutes (sometimes longer). Do not keep editing targets in a loop.
+
+## 5. Resend domain
+
+1. In Resend, add `arsalandev.studio` (or a subdomain such as `mail.arsalandev.studio` if you prefer to isolate email DNS).
+2. Add the SPF, DKIM and any CNAMEs Resend shows. Add a DMARC TXT if you do not already have one (`v=DMARC1; p=none; rua=mailto:you@your-email` is a cautious start — Arsalan should pick the rua address).
+3. Set `EMAIL_FROM` to an address on the verified domain (`noreply@arsalandev.studio` is the default in `.env.example`).
+4. Send a test magic link to himself before launch.
+
+**Alternatives if Resend is awkward:** Brevo (free daily quota) or Postmark (excellent deliverability, not free at volume). Keep the `Mailer` port so the provider is swappable. Do not use a personal Gmail SMTP for production.
+
+## 6. Optional object storage
+
+Cover uploads are optional. Without S3 env, the app must still accept a **pasted image URL** or a fetched oEmbed/OG thumbnail.
+
+Cloudflare R2 free tier is the preferred option (S3 API, no egress fees on R2's own terms). Create a bucket, an API token, and a public development URL or custom domain, then fill the `S3_*` variables. If you expose the bucket publicly, restrict it to image objects and do not allow listing.
+
+## 7. Local development
+
+```bash
+pnpm install
+cp .env.example .env.local
+# Fill DATABASE_URL (local Postgres or Railway's public dev URL — prefer a local/docker Postgres)
+# AUTH_SECRET=$(openssl rand -base64 32)
+pnpm db:migrate
+pnpm db:seed   # after M1
+pnpm dev
+```
+
+A `docker compose` Postgres in the repo is welcome during M0 if it stays optional and documented. Do not require Docker if a `DATABASE_URL` is already set.
+
+## 8. Health after deploy
+
+- `https://nextpart.arsalandev.studio/` loads over HTTPS.
+- Magic-link email arrives and returns to the primary origin, not `*.up.railway.app`.
+- `https://np.arsalandev.studio/{validShortCode}` 302s to `/@handle/slug` on the primary host (from M2).
+- Migrations have run (a fresh deploy of a schema change does not 500).
+- No secrets in logs or client bundles (search the built client for `RESEND_`, `AUTH_SECRET`, `DATABASE_`).
+
+## 9. Cost posture
+
+Stay on free/hobby:
+
+- Railway Hobby: web + Postgres. Sleep or usage limits are acceptable for early dogfood; upgrade only if the app is public and hitting quotas.
+- Resend free tier for transactional mail. If you approach the daily cap, stop fan-out and tell Arsalan; do not silently switch to a paid plan.
+- No paid analytics, no paid LLM, no video CDN (we do not host video).
