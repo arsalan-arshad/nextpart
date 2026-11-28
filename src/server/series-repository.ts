@@ -1,0 +1,428 @@
+import { randomInt } from "node:crypto";
+import { and, asc, count, eq, gt, ne, sql } from "drizzle-orm";
+import { parts, series, users, type Part, type Series } from "@/src/db/schema";
+import { getDb } from "@/src/server/db";
+import {
+  SeriesError,
+  applyOrder,
+  checkPublishable,
+  generateUniqueShortCode,
+  normalizePartUrl,
+  validateHandle,
+  validateSlug,
+} from "@/src/modules/series";
+
+type Db = ReturnType<typeof getDb>;
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+const random = { int: (max: number) => randomInt(max) };
+
+function isUniqueViolation(error: unknown, constraintHint?: string): boolean {
+  const e = error as {
+    code?: string;
+    constraint_name?: string;
+    cause?: { code?: string; constraint_name?: string };
+  };
+  const code = e.code ?? e.cause?.code;
+  const name = e.constraint_name ?? e.cause?.constraint_name ?? "";
+  return code === "23505" && (!constraintHint || name.includes(constraintHint));
+}
+
+/* --------------------------------- handle ---------------------------------- */
+
+/**
+ * Set or change a creator's handle. Allowed when none is set, or when the new
+ * one is free. No aliases are kept for the old handle (US-02).
+ */
+export async function setHandle(userId: string, input: string, db: Db = getDb()): Promise<string> {
+  const check = validateHandle(input);
+  if (!check.ok) throw check.error;
+  try {
+    const [row] = await db
+      .update(users)
+      .set({ handle: check.handle })
+      .where(eq(users.id, userId))
+      .returning({ handle: users.handle });
+    if (!row?.handle) throw new SeriesError("SERIES_NOT_FOUND", "User not found.");
+    return row.handle;
+  } catch (error) {
+    if (isUniqueViolation(error, "handle")) {
+      throw new SeriesError("HANDLE_TAKEN", "That handle is already taken.");
+    }
+    throw error;
+  }
+}
+
+export async function isHandleAvailable(input: string, db: Db = getDb()): Promise<boolean> {
+  const check = validateHandle(input);
+  if (!check.ok) return false;
+  const [row] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.handle, check.handle))
+    .limit(1);
+  return !row;
+}
+
+/* --------------------------------- series ---------------------------------- */
+
+export interface CreateSeriesInput {
+  title: string;
+  slug: string;
+  description?: string | null;
+  coverUrl?: string | null;
+}
+
+export async function createSeries(
+  userId: string,
+  input: CreateSeriesInput,
+  db: Db = getDb(),
+): Promise<Series> {
+  const slug = validateSlug(input.slug);
+  if (!slug.ok) throw slug.error;
+  const title = input.title.trim();
+  if (!title) throw new SeriesError("SLUG_INVALID", "Give the series a title.");
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const shortCode = await generateUniqueShortCode(random, async (code) => {
+      const [hit] = await db
+        .select({ id: series.id })
+        .from(series)
+        .where(eq(series.shortCode, code))
+        .limit(1);
+      return Boolean(hit);
+    });
+    try {
+      const [row] = await db
+        .insert(series)
+        .values({
+          userId,
+          slug: slug.slug,
+          title,
+          description: input.description ?? null,
+          coverUrl: input.coverUrl ?? null,
+          shortCode,
+        })
+        .returning();
+      if (!row) throw new Error("Insert returned no row");
+      return row;
+    } catch (error) {
+      if (isUniqueViolation(error, "slug")) {
+        throw new SeriesError("SLUG_TAKEN", "You already have a series with that slug.");
+      }
+      // Lost a short-code race between the check and the insert: try a fresh code.
+      if (isUniqueViolation(error, "short_code")) continue;
+      throw error;
+    }
+  }
+  throw new SeriesError("SHORT_CODE_EXHAUSTED", "Could not generate a unique short code.");
+}
+
+/** Owner-scoped lookup; returns null for someone else's series. */
+export async function getOwnedSeries(
+  userId: string,
+  seriesId: string,
+  db: Db = getDb(),
+): Promise<Series | null> {
+  const [row] = await db
+    .select()
+    .from(series)
+    .where(and(eq(series.id, seriesId), eq(series.userId, userId)))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function listOwnedSeries(userId: string, db: Db = getDb()): Promise<Series[]> {
+  return db
+    .select()
+    .from(series)
+    .where(eq(series.userId, userId))
+    .orderBy(sql`${series.createdAt} desc`);
+}
+
+export interface UpdateSeriesInput {
+  title?: string;
+  description?: string | null;
+  coverUrl?: string | null;
+  slug?: string;
+}
+
+export async function updateSeries(
+  userId: string,
+  seriesId: string,
+  input: UpdateSeriesInput,
+  db: Db = getDb(),
+): Promise<Series> {
+  const current = await getOwnedSeries(userId, seriesId, db);
+  if (!current) throw new SeriesError("SERIES_NOT_FOUND", "Series not found.");
+
+  const patch: Partial<typeof series.$inferInsert> = {};
+  if (input.title !== undefined) patch.title = input.title.trim();
+  if (input.description !== undefined) patch.description = input.description;
+  if (input.coverUrl !== undefined) patch.coverUrl = input.coverUrl;
+  if (input.slug !== undefined && input.slug !== current.slug) {
+    // Slug is editable only before first publish (US-03); published URLs stay stable.
+    if (current.publishedAt) {
+      throw new SeriesError(
+        "SLUG_INVALID",
+        "The slug can't change after the series has been published.",
+      );
+    }
+    const slug = validateSlug(input.slug);
+    if (!slug.ok) throw slug.error;
+    patch.slug = slug.slug;
+  }
+  if (Object.keys(patch).length === 0) return current;
+
+  try {
+    const [row] = await db
+      .update(series)
+      .set(patch)
+      .where(and(eq(series.id, seriesId), eq(series.userId, userId)))
+      .returning();
+    if (!row) throw new SeriesError("SERIES_NOT_FOUND", "Series not found.");
+    return row;
+  } catch (error) {
+    if (isUniqueViolation(error, "slug")) {
+      throw new SeriesError("SLUG_TAKEN", "You already have a series with that slug.");
+    }
+    throw error;
+  }
+}
+
+export async function deleteSeries(
+  userId: string,
+  seriesId: string,
+  db: Db = getDb(),
+): Promise<void> {
+  const deleted = await db
+    .delete(series)
+    .where(and(eq(series.id, seriesId), eq(series.userId, userId)))
+    .returning({ id: series.id });
+  if (deleted.length === 0) throw new SeriesError("SERIES_NOT_FOUND", "Series not found.");
+}
+
+/* ---------------------------------- parts ---------------------------------- */
+
+export interface PartInput {
+  url: string;
+  title?: string | null;
+  thumbnailUrl?: string | null;
+  thumbnailSource?: "oembed" | "og" | "upload" | "url" | "none";
+}
+
+export async function listParts(seriesId: string, db: Db | Tx = getDb()): Promise<Part[]> {
+  return db.select().from(parts).where(eq(parts.seriesId, seriesId)).orderBy(asc(parts.position));
+}
+
+/** Appends at the end. `needsResolve` URLs (vm.tiktok.com) must be resolved by the caller first. */
+export async function addPart(
+  userId: string,
+  seriesId: string,
+  input: PartInput,
+  db: Db = getDb(),
+): Promise<Part> {
+  const url = normalizePartUrl(input.url);
+  if (!url.ok) throw url.error;
+  if (url.value.needsResolve) {
+    throw new SeriesError(
+      "PART_URL_INVALID",
+      "Open the TikTok link in your browser and paste the full video URL.",
+    );
+  }
+
+  return db.transaction(async (tx) => {
+    // Lock the series row so concurrent adds can't pick the same position.
+    const [owned] = await tx
+      .select({ id: series.id })
+      .from(series)
+      .where(and(eq(series.id, seriesId), eq(series.userId, userId)))
+      .for("update");
+    if (!owned) throw new SeriesError("SERIES_NOT_FOUND", "Series not found.");
+
+    const [{ n } = { n: 0 }] = await tx
+      .select({ n: count() })
+      .from(parts)
+      .where(eq(parts.seriesId, seriesId));
+    const [row] = await tx
+      .insert(parts)
+      .values({
+        seriesId,
+        position: n + 1,
+        platform: url.value.platform,
+        url: url.value.url,
+        title: input.title?.trim() || null,
+        thumbnailUrl: input.thumbnailUrl ?? null,
+        thumbnailSource: input.thumbnailSource ?? "none",
+      })
+      .returning();
+    if (!row) throw new Error("Insert returned no row");
+    return row;
+  });
+}
+
+export async function updatePart(
+  userId: string,
+  partId: string,
+  input: Partial<PartInput>,
+  db: Db = getDb(),
+): Promise<Part> {
+  const patch: Partial<typeof parts.$inferInsert> = {};
+  if (input.url !== undefined) {
+    const url = normalizePartUrl(input.url);
+    if (!url.ok) throw url.error;
+    if (url.value.needsResolve) {
+      throw new SeriesError(
+        "PART_URL_INVALID",
+        "Open the TikTok link in your browser and paste the full video URL.",
+      );
+    }
+    patch.url = url.value.url;
+    patch.platform = url.value.platform;
+  }
+  if (input.title !== undefined) patch.title = input.title?.trim() || null;
+  if (input.thumbnailUrl !== undefined) patch.thumbnailUrl = input.thumbnailUrl;
+  if (input.thumbnailSource !== undefined) patch.thumbnailSource = input.thumbnailSource;
+
+  const owned = db
+    .select({ id: series.id })
+    .from(series)
+    .where(and(eq(series.id, parts.seriesId), eq(series.userId, userId)));
+  const [row] = await db
+    .update(parts)
+    .set(patch)
+    .where(and(eq(parts.id, partId), sql`exists (${owned})`))
+    .returning();
+  if (!row) throw new SeriesError("PART_NOT_FOUND", "Part not found.");
+  return row;
+}
+
+/** Deletes a part and re-packs later positions so they stay 1..n. */
+export async function deletePart(userId: string, partId: string, db: Db = getDb()): Promise<void> {
+  await db.transaction(async (tx) => {
+    const [target] = await tx
+      .select({ seriesId: parts.seriesId, position: parts.position })
+      .from(parts)
+      .innerJoin(series, eq(series.id, parts.seriesId))
+      .where(and(eq(parts.id, partId), eq(series.userId, userId)));
+    if (!target) throw new SeriesError("PART_NOT_FOUND", "Part not found.");
+
+    await tx
+      .select({ id: series.id })
+      .from(series)
+      .where(eq(series.id, target.seriesId))
+      .for("update");
+    await tx.delete(parts).where(eq(parts.id, partId));
+    await tx
+      .update(parts)
+      .set({ position: sql`${parts.position} - 1` })
+      .where(and(eq(parts.seriesId, target.seriesId), gt(parts.position, target.position)));
+  });
+}
+
+/** Persist a full new order. Moves through negative positions to avoid unique clashes. */
+export async function reorderParts(
+  userId: string,
+  seriesId: string,
+  orderedIds: readonly string[],
+  db: Db = getDb(),
+): Promise<Part[]> {
+  return db.transaction(async (tx) => {
+    const [owned] = await tx
+      .select({ id: series.id })
+      .from(series)
+      .where(and(eq(series.id, seriesId), eq(series.userId, userId)))
+      .for("update");
+    if (!owned) throw new SeriesError("SERIES_NOT_FOUND", "Series not found.");
+
+    const current = await listParts(seriesId, tx);
+    const next = applyOrder(current, orderedIds);
+
+    await tx
+      .update(parts)
+      .set({ position: sql`-${parts.position}` })
+      .where(eq(parts.seriesId, seriesId));
+    for (const part of next) {
+      await tx.update(parts).set({ position: part.position }).where(eq(parts.id, part.id));
+    }
+    return listParts(seriesId, tx);
+  });
+}
+
+/* --------------------------------- publish --------------------------------- */
+
+export async function publishSeries(
+  userId: string,
+  seriesId: string,
+  db: Db = getDb(),
+): Promise<Series> {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ s: series, handle: users.handle })
+      .from(series)
+      .innerJoin(users, eq(users.id, series.userId))
+      .where(and(eq(series.id, seriesId), eq(series.userId, userId)))
+      .for("update", { of: series });
+    if (!row) throw new SeriesError("SERIES_NOT_FOUND", "Series not found.");
+
+    const [{ n } = { n: 0 }] = await tx
+      .select({ n: count() })
+      .from(parts)
+      .where(eq(parts.seriesId, seriesId));
+    const problem = checkPublishable({ ownerHandle: row.handle, slug: row.s.slug, partCount: n });
+    if (problem) throw problem;
+    if (row.s.isPublished) return row.s;
+
+    const [updated] = await tx
+      .update(series)
+      .set({ isPublished: true, publishedAt: row.s.publishedAt ?? new Date() })
+      .where(eq(series.id, seriesId))
+      .returning();
+    if (!updated) throw new Error("Update returned no row");
+    return updated;
+  });
+}
+
+export async function unpublishSeries(
+  userId: string,
+  seriesId: string,
+  db: Db = getDb(),
+): Promise<Series> {
+  const [row] = await db
+    .update(series)
+    .set({ isPublished: false })
+    .where(and(eq(series.id, seriesId), eq(series.userId, userId)))
+    .returning();
+  if (!row) throw new SeriesError("SERIES_NOT_FOUND", "Series not found.");
+  return row;
+}
+
+/* ----------------------------- public (read) -------------------------------- */
+
+/** Only published series are ever returned; drafts yield null (404 upstream). */
+export async function getPublishedSeries(handle: string, slug: string, db: Db = getDb()) {
+  const [row] = await db
+    .select({ series: series, ownerHandle: users.handle })
+    .from(series)
+    .innerJoin(users, eq(users.id, series.userId))
+    .where(
+      and(
+        eq(users.handle, handle.toLowerCase()),
+        eq(series.slug, slug),
+        eq(series.isPublished, true),
+      ),
+    )
+    .limit(1);
+  if (!row) return null;
+  return { ...row.series, ownerHandle: row.ownerHandle, parts: await listParts(row.series.id, db) };
+}
+
+export async function resolveShortCode(code: string, db: Db = getDb()) {
+  const [row] = await db
+    .select({ slug: series.slug, handle: users.handle })
+    .from(series)
+    .innerJoin(users, eq(users.id, series.userId))
+    .where(and(eq(series.shortCode, code), eq(series.isPublished, true), ne(users.handle, "")))
+    .limit(1);
+  return row?.handle ? { handle: row.handle, slug: row.slug } : null;
+}

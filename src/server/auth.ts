@@ -1,21 +1,68 @@
+import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import NextAuth from "next-auth";
+import type { EmailConfig } from "next-auth/providers";
+import { accounts, sessions, users, verificationTokens } from "@/src/db/schema";
+import { getDb } from "@/src/server/db";
 import { getEnv } from "@/src/server/env";
+import { getMailer } from "@/src/server/mailer";
+import { brand } from "@/src/config/brand";
+
+declare module "next-auth" {
+  interface Session {
+    user: { id: string; email: string; name?: string | null; image?: string | null };
+  }
+}
+
+const MAGIC_LINK_MAX_AGE_SECONDS = 15 * 60;
 
 /**
- * Auth.js v5 (next-auth) mount point.
- *
- * M0 stub: no providers are enabled yet. The email magic-link provider needs the
- * Drizzle adapter and the users/accounts/verification_tokens tables, which arrive
- * with prompt 02 (data model) and are wired in prompt 03. Sessions use JWT until
- * then. Configuration is created lazily so importing this file never needs secrets.
+ * Magic-link provider that sends through the Mailer port: Resend when configured,
+ * otherwise the link is logged to the server console (development only).
  */
+function magicLinkProvider(): EmailConfig {
+  return {
+    id: "email",
+    type: "email",
+    name: "Email",
+    from: getEnv().EMAIL_FROM,
+    maxAge: MAGIC_LINK_MAX_AGE_SECONDS,
+    options: {},
+    async sendVerificationRequest({ identifier, url }) {
+      const minutes = MAGIC_LINK_MAX_AGE_SECONDS / 60;
+      await getMailer().send({
+        to: identifier,
+        subject: `Sign in to ${brand.name}`,
+        text: `Sign in to ${brand.name}:\n\n${url}\n\nThis link works once and expires in ${minutes} minutes. If you didn't ask for it, ignore this email.`,
+        html: `<p>Sign in to ${brand.name}:</p><p><a href="${url}">Sign in</a></p><p>This link works once and expires in ${minutes} minutes. If you didn't ask for it, ignore this email.</p>`,
+      });
+    },
+  };
+}
+
+/** Auth.js v5. Configuration is created lazily so importing this file never needs secrets. */
 export const { handlers, auth, signIn, signOut } = NextAuth(() => {
   const env = getEnv();
   return {
     secret: env.AUTH_SECRET,
     trustHost: true,
+    adapter: DrizzleAdapter(getDb(), {
+      usersTable: users,
+      accountsTable: accounts,
+      sessionsTable: sessions,
+      verificationTokensTable: verificationTokens,
+    }),
     session: { strategy: "jwt" },
-    pages: { signIn: "/login" },
-    providers: [],
+    pages: { signIn: "/login", verifyRequest: "/login?check=1" },
+    providers: [magicLinkProvider()],
+    callbacks: {
+      jwt({ token, user }) {
+        if (user?.id) token.sub = user.id;
+        return token;
+      },
+      session({ session, token }) {
+        if (token.sub) session.user.id = token.sub;
+        return session;
+      },
+    },
   };
 });

@@ -271,3 +271,13 @@ app/ + components/ → UI, may import server actions and brand, not raw SQL
 ```
 
 No circular imports from modules into `app/`.
+
+## Implementation notes (M1 data model)
+
+- `parts (series_id, position)` is a plain unique constraint (drizzle-kit 0.31 has no deferrable support). Reordering moves rows through negative positions inside one transaction, with the series row locked.
+- Auth.js sessions use the JWT strategy; the Drizzle adapter still stores users and magic-link verification tokens. `accounts` and `sessions` tables exist for adapter compatibility and future providers.
+- Magic-link email goes through the `Mailer` port: Resend over HTTPS when `RESEND_API_KEY` and `EMAIL_FROM` are set, otherwise the link is logged to the server console (dev only; production env validation requires both).
+- The slug is editable only until a series is first published, so published URLs stay stable.
+- Part `platform` is limited to instagram, tiktok and youtube in the MVP; `vm.tiktok.com` links are flagged `needsResolve` and rejected by the repository until the oEmbed module resolves them.
+- Follow tokens: SHA-256 hex of a 32-byte random token (`src/modules/follow/tokens.ts`).
+- Repository integration tests run only when `TEST_DATABASE_URL` points at a migrated database.

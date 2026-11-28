@@ -8,6 +8,20 @@
       "when": 1795829003996,
       "tag": "0000_absent_mauler",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795831174302,
+      "tag": "0001_data_model",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795831175124,
+      "tag": "0002_drop_health_placeholder",
+      "breakpoints": true
     }
   ]
 }

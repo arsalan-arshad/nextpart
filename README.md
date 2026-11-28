@@ -68,6 +68,7 @@ pnpm dev
 | `pnpm lint` / `pnpm typecheck` / `pnpm test` | ESLint, `tsc --noEmit`, Vitest |
 | `pnpm format` / `pnpm format:check` | Prettier |
 | `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:studio` | Drizzle: generate SQL, apply it, browse data |
+| `pnpm db:seed` | Dev-only: two dogfood creators with draft placeholder series (refuses to run against production) |
 
 Production hosting and DNS: [DEPLOY.md](DEPLOY.md).
 
