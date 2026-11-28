@@ -157,3 +157,7 @@ Stay on free/hobby:
 - Railway Hobby: web + Postgres. Sleep or usage limits are acceptable for early dogfood; upgrade only if the app is public and hitting quotas.
 - Resend free tier for transactional mail. If you approach the daily cap, stop fan-out and tell Arsalan; do not silently switch to a paid plan.
 - No paid analytics, no paid LLM, no video CDN (we do not host video).
+
+## PostHog (optional)
+
+Create a free PostHog project, then in Railway set `NEXT_PUBLIC_POSTHOG_KEY` (project API key, `phc_…`) and, for an EU project, `NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`. `NEXT_PUBLIC_*` values are inlined at build time, so redeploy after changing them. Leave the key empty to keep analytics off.
