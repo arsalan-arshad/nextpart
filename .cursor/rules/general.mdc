@@ -18,7 +18,7 @@ You are building **NextPart** for Arsalan (solo, near-zero budget). Keep it simp
 ## Non-negotiables
 
 - Never scrape Instagram, TikTok, or YouTube. Never use unofficial private APIs. Never download or proxy video files.
-- Never create `app/@[handle]/` — `@` folders are Next.js parallel routes. Public `/@handle/slug` URLs are middleware rewrites to `app/u/[handle]/...`.
+- Never create `app/@[handle]/` — `@` folders are Next.js parallel routes. Public `/@handle/slug` URLs are rewrites in `proxy.ts` (Next.js 16 name for middleware) to `app/u/[handle]/...`.
 - No secrets in git. `.env.example` has keys and comments only. Validate env with Zod.
 - Viewer progress is localStorage only. No viewer accounts. No raw IP storage. Follow email is double opt-in with unsubscribe.
 - Licence is AGPL-3.0-or-later. Prefer MIT/BSD/Apache dependencies.

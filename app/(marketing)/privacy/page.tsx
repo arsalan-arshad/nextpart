@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Privacy" };
+
+export default function PrivacyPage() {
+  return (
+    <article className="space-y-4">
+      <h1 className="text-3xl font-semibold">Privacy</h1>
+      <p className="rounded-md border border-border bg-muted p-3 text-sm">
+        Draft. This text describes how the app is designed to work and has not been reviewed for
+        legal sufficiency. It will be completed and checked before launch.
+      </p>
+      <h2 className="text-xl font-semibold">What we do not do</h2>
+      <ul className="list-disc space-y-1 pl-6">
+        <li>Viewers do not need an account.</li>
+        <li>We do not store raw IP addresses in our database.</li>
+        <li>We do not sell or share email addresses.</li>
+      </ul>
+      <h2 className="text-xl font-semibold">What is stored</h2>
+      <ul className="list-disc space-y-1 pl-6">
+        <li>
+          Where you left off in a series is saved only in your own browser (localStorage). We do not
+          keep a copy on our servers.
+        </li>
+        <li>Creators sign in with their email address using a one-time link; no passwords.</li>
+        <li>
+          If a series offers email updates, your email is used only to confirm and to tell you about
+          new parts of that series. Every email has an unsubscribe link.
+        </li>
+        <li>
+          Page views and part clicks are counted with an anonymous cookie that does not identify a
+          person.
+        </li>
+      </ul>
+      <p className="text-sm text-muted-foreground">
+        These features arrive in later milestones; this page will be updated to match what ships.
+      </p>
+    </article>
+  );
+}

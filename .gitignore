@@ -30,3 +30,6 @@ coverage/
 # Uploads and local data
 /tmp/
 /uploads/
+
+# Next.js generated
+next-env.d.ts

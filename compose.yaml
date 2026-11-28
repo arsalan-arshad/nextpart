@@ -1,0 +1,18 @@
+# Optional local Postgres for development. Not required if DATABASE_URL already points at a database.
+#   docker compose up -d
+#   DATABASE_URL=postgresql://nextpart:nextpart@localhost:5432/nextpart
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nextpart
+      POSTGRES_PASSWORD: nextpart
+      POSTGRES_DB: nextpart
+    ports:
+      - "5432:5432"
+    volumes:
+      - nextpart-db:/var/lib/postgresql/data
+
+volumes:
+  nextpart-db:

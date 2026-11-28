@@ -11,7 +11,8 @@ Viewer / Creator browser
         │
         ▼
 Railway service  (Next.js App Router)
-  middleware   — host + /@handle rewrites, visitor cookie, basic rate signals
+  proxy.ts     — host + /@handle rewrites, visitor cookie, basic rate signals
+                 (Next.js 16 name for middleware; logic in src/lib/routing.ts)
   app/         — pages + route handlers
   src/server   — auth, db, mailer, storage adapters
   src/modules  — domain (no Next.js imports)
@@ -32,7 +33,7 @@ Environment:
 
 Both hostnames point at the same Railway service. `src/config/brand.ts` + env decide which host is which. Never hard-code the studio domain in modules.
 
-### Middleware rewrites
+### Proxy (middleware) rewrites
 
 Next.js treats `@` folders as parallel routes, so public files live under `app/u/` and `app/s/`.
 
@@ -205,7 +206,7 @@ Reject everything else (`other` is not user-selectable in the MVP). Strip tracki
 
 ## 5. Tracking and analytics
 
-**Visitor cookie:** middleware sets a first-party `np_vid` cookie (UUID, `HttpOnly`, `Secure`, `SameSite=Lax`, 1-year, path `/`) if absent. This is not an account. It is not used to target ads.
+**Visitor cookie:** `proxy.ts` sets a first-party `np_vid` cookie (UUID, `HttpOnly`, `Secure`, `SameSite=Lax`, 1-year, path `/`) if absent. This is not an account. It is not used to target ads.
 
 **Page view:** the public series page (server) inserts at most one `page_view` per `(series_id, visitor_id, UTC date)`. Refreshing the same day does not add a row (or adds no extra count — implement as "insert if not exists that day").
 
