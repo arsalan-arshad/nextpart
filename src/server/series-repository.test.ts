@@ -162,4 +162,28 @@ describe.skipIf(!url)("series repository (integration)", () => {
       code: "SLUG_INVALID",
     });
   });
+
+  it("public reads expose published series only", async () => {
+    const repo = await import("./series-repository");
+    const tag = randomUUID().slice(0, 8);
+    const u = await newUser(`pub.${tag}`);
+    const live = await repo.createSeries(u.id, { title: "Live", slug: "live-one" });
+    const draft = await repo.createSeries(u.id, { title: "Draft", slug: "draft-one" });
+    const lp = await repo.addPart(u.id, live.id, {
+      url: "https://www.youtube.com/shorts/abcdef31",
+    });
+    const dp = await repo.addPart(u.id, draft.id, {
+      url: "https://www.youtube.com/shorts/abcdef32",
+    });
+    await repo.publishSeries(u.id, live.id);
+
+    const profile = await repo.getPublicProfile(`PUB.${tag}`);
+    expect(profile?.series.map((s) => s.slug)).toEqual(["live-one"]);
+    expect(profile?.series[0]?.partCount).toBe(1);
+    expect(await repo.getPublicProfile(`missing.${tag}`)).toBeNull();
+    expect((await repo.getPartRedirect(lp.id))?.url).toBe(
+      "https://www.youtube.com/shorts/abcdef31",
+    );
+    expect(await repo.getPartRedirect(dp.id)).toBeNull();
+  });
 });

@@ -20,7 +20,6 @@ Goal: a running Next.js app on Railway with the agreed stack, lint/test/build co
 - [x] `DEPLOY.md` followed far enough that Arsalan can point `nextpart.arsalandev.studio` and `np.arsalandev.studio` at Railway (or a clearly documented "needs Arsalan" DNS step)
 - [x] README stub with stack and licence
 
-Open for Arsalan after merging M0: add `pnpm db:migrate` as the Railway pre-deploy command (Service → Settings → Deploy), then confirm the first deploy is green. That closes the `[~]` item above.
 
 ## M1 — Data model, auth, creator dashboard
 
@@ -43,15 +42,15 @@ Prompts: [prompts/04-public-series-page.md](../prompts/04-public-series-page.md)
 
 Goal: a published series is viewable at `/@handle/slug`, resumes progress on a device, and has a short link + QR + caption/sticker kit.
 
-- [ ] Middleware rewrites live; no `app/@` folders
-- [ ] US-07: public series page, mobile-first, JS-disabled list still works
-- [ ] Optional simple `/@handle` index of published series
-- [ ] US-08: localStorage progress + continue CTA
-- [ ] US-09: `np…/{short_code}` 302 to canonical URL; unpublished/unknown → 404
+- [x] Middleware rewrites live; no `app/@` folders
+- [x] US-07: public series page, mobile-first, JS-disabled list still works
+- [x] Optional simple `/@handle` index of published series
+- [x] US-08: localStorage progress + continue CTA
+- [x] US-09: `np…/{short_code}` 302 to canonical URL; unpublished/unknown → 404
 - [ ] US-10: share dashboard with canonical URL, short URL, QR download, caption snippet, "Next part →" sticker image
-- [ ] Open Graph tags on the series page
-- [ ] Playwright coverage for public page, 404s, and short-link redirect
-- [ ] Tracked part redirect (`/api/r/:partId`) can be stubbed here and finished in M3, but watch links must already go to the real video URL
+- [x] Open Graph tags on the series page
+- [x] Playwright coverage for public page, 404s, and short-link redirect
+- [x] Tracked part redirect (`/api/r/:partId`): redirects to the real video URL now; click recording is added in M3 (prompt 07)
 
 ## M3 — Follow, email, analytics
 
