@@ -34,7 +34,7 @@ Do not build the dashboard, public series page, email follows, or analytics in t
    - does **not** create any `app/@...` folders
    Placeholder pages: `app/u/[handle]/page.tsx` and `app/u/[handle]/[slug]/page.tsx` may render a simple "coming soon". `/s/[code]` can 404 until M2.
 8. Placeholder pages with a minimal layout: `/` (one-line name + "coming soon"), `/login`, `/dashboard` (stub, can be a `TODO` protect), `/privacy`, `/terms` (short draft, no invented legal claims).
-9. Leave `DEPLOY.md` accurate. If you add a `Dockerfile` or Railway `nixpacks.toml` / `railway.json`, keep it consistent with `DEPLOY.md` (Node 22, `pnpm build`, `pnpm start`, release `pnpm db:migrate`). Do not deploy and do not attach domains yourself.
+9. Leave `DEPLOY.md` accurate. If you add a `Dockerfile` or Railway `railway.json` (the default builder is Railpack), keep it consistent with `DEPLOY.md` (Node 22, `pnpm build`, `pnpm start`, release `pnpm db:migrate`). Do not deploy and do not attach domains yourself.
 
 ## Acceptance criteria
 

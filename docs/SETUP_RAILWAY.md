@@ -61,11 +61,13 @@ STEP 3  Web service
 STEP 4  Variables on the web service (non-secret only)
 - DATABASE_URL = ${{Postgres.DATABASE_URL}}   (reference variable)
 - NODE_ENV = production
-- NIXPACKS_NODE_VERSION = 22
-- NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_SHORT_URL, AUTH_URL: leave EMPTY for now.
-- Do NOT create AUTH_SECRET, RESEND_API_KEY, EMAIL_FROM,
-  INTERNAL_CRON_SECRET or S3_*. I will ask you to add the empty names
-  after step 6, and I will paste the values myself.
+- Keep Railway's default builder (Railpack). Do NOT set NIXPACKS_NODE_VERSION;
+  Node 22 comes from package.json "engines" and .nvmrc in the scaffold.
+- Create these as empty placeholders; I will fill in the values myself:
+  NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_SHORT_URL, AUTH_URL, AUTH_SECRET,
+  RESEND_API_KEY, EMAIL_FROM, INTERNAL_CRON_SECRET.
+  If Railway refuses an empty value, tell me and I will add it.
+- Do NOT create S3_* variables (optional, later).
 
 STEP 5  Settings (Settings tab of the web service)
 - Build: pnpm install --frozen-lockfile && pnpm build
@@ -91,7 +93,7 @@ plan, delete anything, or reveal variable values in your messages.
 | `AUTH_SECRET`, `INTERNAL_CRON_SECRET` | Arsalan runs `openssl rand -base64 32` and pastes each value into Railway himself |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Arsalan pastes them into Railway after verifying the domain in Resend |
 
-`NEXT_PUBLIC_*` values are baked in at build time, so changing them needs a rebuild.
+`NEXT_PUBLIC_*` values are baked in at build time, so changing them needs a rebuild. Fill in every placeholder above before the first real deploy; empty `AUTH_URL` or `AUTH_SECRET` can break the build once the app exists.
 
 ## 4. After setup
 

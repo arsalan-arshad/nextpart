@@ -22,7 +22,7 @@ Local preview does not need custom domains: `http://localhost:3000` for both app
 1. Create a new Railway project, e.g. `nextpart`.
 2. Add a **PostgreSQL** plugin/service. Copy the `DATABASE_URL` Railway provides.
 3. Add a **GitHub** service from this repo (root is the Next.js app after M0). Railway should detect Next.js, run `pnpm install` and `pnpm build`, and start with `pnpm start` (or the default Next start).
-4. Set the Node version to **22** (Railway `NIXPACKS_NODE_VERSION=22` or a `engines` / `.nvmrc` field — keep them consistent).
+4. Set the Node version to **22** with `"engines": { "node": ">=22" }` in `package.json` and `.nvmrc` (keep them consistent). Railway's default builder is Railpack, which reads these; do not rely on a `NIXPACKS_NODE_VERSION` variable.
 5. Add a **release command** or post-deploy step that runs migrations **before** the new web process takes traffic:
 
    ```bash
@@ -42,7 +42,7 @@ Start:    pnpm start
 Release:  pnpm db:migrate
 ```
 
-If the app lives at the repo root, no Nixpacks subdirectory is needed. If you later move it, set the Railway root directory accordingly.
+If the app lives at the repo root, no root-directory setting is needed. If you later move it, set the Railway root directory accordingly.
 
 ## 3. Environment variables
 
