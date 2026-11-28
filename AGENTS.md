@@ -155,7 +155,7 @@ Environment variables are listed in `.env.example`. Never put real values in tha
 - **Short links:** no open redirects. `/s/:code` only resolves to a series in this database.
 - **Uploads:** if cover uploads are enabled, allow image types only, cap file size (e.g. 2 MB), scan/reject SVG with script if you accept SVG (prefer PNG/JPEG/WebP). Default MVP can use a pasted cover URL plus optional S3-compatible / R2 storage.
 - **PII:** follow emails are PII. Confirm tokens and unsubscribe tokens must be unguessable. Hash tokens at rest if you can do so without breaking Auth.js. Always offer unsubscribe.
-- **Analytics:** anonymous `visitor_id` cookie (UUID, first-party, not used to identify a person). No advertising pixels in the MVP.
+- **Analytics:** anonymous `visitor_id` cookie (UUID, first-party, not used to identify a person). No advertising pixels in the MVP. Exception: optional PostHog (free tier) for the site owner's own product analytics, enabled only by `NEXT_PUBLIC_POSTHOG_KEY`, memory persistence (no cookies), no autocapture or replay, and never on viewer pages (`/@…`, `/u/…`, `/s/…`).
 - **CSP / headers:** sensible baseline in `next.config` once the app is served on the custom domain (don't break embeds if we only deep-link out; MVP does not have to iframe Instagram).
 
 ## 8. CreatorOps merge (keep this clean)

@@ -31,6 +31,11 @@ export default function PrivacyPage() {
           Page views and part clicks are counted with an anonymous cookie that does not identify a
           person.
         </li>
+        <li>
+          On the marketing, sign-in and creator pages (never on public series pages), the site owner
+          may use PostHog product analytics to see how the app is used. It sets no cookies, records
+          no sessions and honours Do Not Track.
+        </li>
       </ul>
       <p className="text-sm text-muted-foreground">
         These features arrive in later milestones; this page will be updated to match what ships.
