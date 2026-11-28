@@ -10,15 +10,17 @@ Prompt: [prompts/01-scaffold.md](../prompts/01-scaffold.md)
 
 Goal: a running Next.js app on Railway with the agreed stack, lint/test/build commands, custom domains documented, and empty shells for later code.
 
-- [ ] Next.js (App Router, TypeScript, Node 22), pnpm, Tailwind, shadcn/ui, ESLint, Prettier
-- [ ] Drizzle + Postgres wired (`src/db`), migrations runnable locally and on Railway
-- [ ] Auth.js magic-link provider stub (can wait to be fully functional until M1, but package and route mounted)
-- [ ] `src/config/brand.ts`, `src/server/env.ts` (Zod), `.env.example`, `.nvmrc`
-- [ ] Middleware placeholder for `@handle` rewrites and `np` host (tests for the helper)
-- [ ] Placeholder pages: `/`, `/login`, `/dashboard` (protected stub), `/privacy`, `/terms`
-- [ ] `pnpm lint`, `typecheck`, `test`, `build` all green
-- [ ] `DEPLOY.md` followed far enough that Arsalan can point `nextpart.arsalandev.studio` and `np.arsalandev.studio` at Railway (or a clearly documented "needs Arsalan" DNS step)
-- [ ] README stub with stack and licence
+- [x] Next.js (App Router, TypeScript, Node 22), pnpm, Tailwind, shadcn/ui, ESLint, Prettier
+- [~] Drizzle + Postgres wired (`src/db`), migrations runnable locally (verified) and on Railway (needs the pre-deploy step below)
+- [x] Auth.js magic-link provider stub (can wait to be fully functional until M1, but package and route mounted)
+- [x] `src/config/brand.ts`, `src/server/env.ts` (Zod), `.env.example`, `.nvmrc`
+- [x] Proxy (`proxy.ts`, the Next.js 16 name for middleware) placeholder for `@handle` rewrites and `np` host (tests for the helper)
+- [x] Placeholder pages: `/`, `/login`, `/dashboard` (protected stub), `/privacy`, `/terms`
+- [x] `pnpm lint`, `typecheck`, `test`, `build` all green
+- [x] `DEPLOY.md` followed far enough that Arsalan can point `nextpart.arsalandev.studio` and `np.arsalandev.studio` at Railway (or a clearly documented "needs Arsalan" DNS step)
+- [x] README stub with stack and licence
+
+Open for Arsalan after merging M0: add `pnpm db:migrate` as the Railway pre-deploy command (Service → Settings → Deploy), then confirm the first deploy is green. That closes the `[~]` item above.
 
 ## M1 — Data model, auth, creator dashboard
 

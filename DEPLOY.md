@@ -105,7 +105,7 @@ curl -sI https://nextpart.arsalandev.studio
 curl -sI https://np.arsalandev.studio
 ```
 
-Expect HTTP 200 on `/` for the primary host, and a 302 from `https://np.arsalandev.studio/` to the primary landing page once M2 middleware is in place (until then, both may simply serve `/`).
+Expect HTTP 200 on `/` for the primary host, and a 302 from `https://np.arsalandev.studio/` to the primary landing page (handled by `proxy.ts`; the redirect is already live from M0).
 
 ### Common DNS pitfalls
 

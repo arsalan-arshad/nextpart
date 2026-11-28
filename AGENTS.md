@@ -77,13 +77,13 @@ src/
   server/               # actions, auth, db client, mailer, storage
   email/                # Resend templates
   lib/                  # shared UI helpers, cn(), url builders
-  middleware.ts         # @handle rewrites, short-host routing, visitor cookie
 components/             # UI only (shadcn in components/ui/)
+proxy.ts                # @handle rewrites, short-host routing, visitor cookie (Next.js 16 name for middleware)
 public/
 e2e/                    # Playwright, added from M2
 ```
 
-**Next.js constraint:** folders starting with `@` are [parallel routes](https://nextjs.org/docs/app/building-your-application/routing/parallel-routes). Never create `app/@[handle]/`. Public URLs still look like `/@handle/slug`. `middleware.ts` rewrites:
+**Next.js constraint:** folders starting with `@` are [parallel routes](https://nextjs.org/docs/app/building-your-application/routing/parallel-routes). Never create `app/@[handle]/`. Public URLs still look like `/@handle/slug`. `proxy.ts` rewrites (Next.js 16 renamed `middleware` to `proxy`; it sits at the repo root next to `app/`, and the logic lives in `src/lib/routing.ts`):
 
 - `/@:handle` → `/u/:handle`
 - `/@:handle/:slug` → `/u/:handle/:slug`

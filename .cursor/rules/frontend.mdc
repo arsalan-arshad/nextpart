@@ -1,6 +1,6 @@
 ---
 description: Frontend conventions for Next.js App Router, Tailwind, and shadcn/ui.
-globs: app/**/*.{ts,tsx},components/**/*.{ts,tsx},src/lib/**/*.{ts,tsx},src/config/**/*.{ts,tsx},middleware.ts
+globs: app/**/*.{ts,tsx},components/**/*.{ts,tsx},src/lib/**/*.{ts,tsx},src/config/**/*.{ts,tsx},proxy.ts
 alwaysApply: false
 ---
 

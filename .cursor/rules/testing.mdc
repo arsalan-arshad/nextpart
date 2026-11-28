@@ -7,7 +7,7 @@ alwaysApply: false
 # NextPart — testing
 
 - Unit/integration: **Vitest**. Components: **React Testing Library**. Browser paths from M2: **Playwright**.
-- Domain tests are mandatory for: handle/slug rules, short-code generation, part URL allowlist + normalisation, part reordering, follow token behaviour, funnel/drop-off math, middleware rewrite helpers.
+- Domain tests are mandatory for: handle/slug rules, short-code generation, part URL allowlist + normalisation, part reordering, follow token behaviour, funnel/drop-off math, routing/rewrite helpers (`src/lib/routing.ts`).
 - No real network in unit tests. oEmbed/OG fixtures live in `src/modules/oembed/__fixtures__/`. Inject a fake `Mailer` and a fake clock.
 - CI must pass with Instagram oEmbed disabled (no Meta token). Do not record secrets in fixtures; sanitise example payloads.
 - Prefer testing public functions in `src/modules/*` over testing Route Handlers through heavy Next internals. For server actions, test the domain function they call.

@@ -51,18 +51,23 @@ If you are a coding agent, read `AGENTS.md` first, then open the next unchecked 
 
 ## Local development
 
-After the scaffold milestone (`prompts/01-scaffold.md`) the app lives at the repo root.
-
 ```bash
-# Node 22 LTS
+# Node 22 LTS (see .nvmrc) and pnpm
 pnpm install
 cp .env.example .env.local
-# Set DATABASE_URL and AUTH_SECRET (see .env.example)
+# Set DATABASE_URL and AUTH_SECRET (see .env.example).
+# No Postgres handy? `docker compose up -d` starts one (see compose.yaml):
+#   DATABASE_URL=postgresql://nextpart:nextpart@localhost:5432/nextpart
 pnpm db:migrate
 pnpm dev
 ```
 
-Then `pnpm lint`, `pnpm typecheck`, `pnpm test`.
+| Command | What it does |
+|---|---|
+| `pnpm dev` / `pnpm build` / `pnpm start` | Next.js dev server, production build, production server |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | ESLint, `tsc --noEmit`, Vitest |
+| `pnpm format` / `pnpm format:check` | Prettier |
+| `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:studio` | Drizzle: generate SQL, apply it, browse data |
 
 Production hosting and DNS: [DEPLOY.md](DEPLOY.md).
 

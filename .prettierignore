@@ -1,0 +1,14 @@
+.next
+node_modules
+pnpm-lock.yaml
+src/db/migrations
+LICENSE
+# Kit docs and agent rules are hand-formatted source of truth
+AGENTS.md
+DEPLOY.md
+LAUNCH.md
+LICENSING.md
+README.md
+docs
+prompts
+.cursor

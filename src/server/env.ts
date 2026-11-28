@@ -1,0 +1,71 @@
+import { z } from "zod";
+
+/**
+ * Environment schema. Keys here must match .env.example (enforced by env.test.ts).
+ * Railway and .env files often contain empty strings for unset values, so empty
+ * strings are treated as "not set".
+ */
+const emptyToUndefined = (value: unknown): unknown =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
+const optionalString = z.preprocess(emptyToUndefined, z.string().min(1).optional());
+const optionalUrl = z.preprocess(emptyToUndefined, z.url().optional());
+
+export const envObject = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+  NEXT_PUBLIC_APP_URL: z.preprocess(emptyToUndefined, z.url().default("http://localhost:3000")),
+  NEXT_PUBLIC_SHORT_URL: z.preprocess(emptyToUndefined, z.url().default("http://localhost:3000")),
+
+  DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+
+  AUTH_SECRET: optionalString,
+  AUTH_URL: optionalUrl,
+
+  RESEND_API_KEY: optionalString,
+  EMAIL_FROM: optionalString,
+
+  INSTAGRAM_OEMBED_TOKEN: optionalString,
+  INTERNAL_CRON_SECRET: optionalString,
+
+  S3_ENDPOINT: optionalUrl,
+  S3_BUCKET: optionalString,
+  S3_ACCESS_KEY_ID: optionalString,
+  S3_SECRET_ACCESS_KEY: optionalString,
+  S3_PUBLIC_URL: optionalUrl,
+  S3_REGION: z.preprocess(emptyToUndefined, z.string().default("auto")),
+});
+
+export const envSchema = envObject.superRefine((env, ctx) => {
+  if (env.NODE_ENV !== "production") return;
+  for (const key of ["AUTH_SECRET", "AUTH_URL", "RESEND_API_KEY", "EMAIL_FROM"] as const) {
+    if (!env[key]) {
+      ctx.addIssue({ code: "custom", path: [key], message: `${key} is required in production` });
+    }
+  }
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+/** Every key the app reads, in schema order. */
+export const envKeys = Object.keys(envObject.shape);
+
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    const lines = result.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`);
+    throw new Error(`Invalid environment variables:\n${lines.join("\n")}`);
+  }
+  return result.data;
+}
+
+let cached: Env | undefined;
+
+/**
+ * Lazily parse process.env on first use, so `next build` and tooling do not need
+ * runtime secrets just to import a module.
+ */
+export function getEnv(): Env {
+  cached ??= parseEnv(process.env);
+  return cached;
+}
