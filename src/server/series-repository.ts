@@ -426,3 +426,32 @@ export async function resolveShortCode(code: string, db: Db = getDb()) {
     .limit(1);
   return row?.handle ? { handle: row.handle, slug: row.slug } : null;
 }
+
+/* ---------------------------------- users ---------------------------------- */
+
+export async function getUserHandle(userId: string, db: Db = getDb()): Promise<string | null> {
+  const [row] = await db
+    .select({ handle: users.handle })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  return row?.handle ?? null;
+}
+
+/** Series with a part count, newest first, for the dashboard list. */
+export async function listOwnedSeriesWithCounts(userId: string, db: Db = getDb()) {
+  return db
+    .select({
+      id: series.id,
+      title: series.title,
+      slug: series.slug,
+      isPublished: series.isPublished,
+      updatedAt: series.updatedAt,
+      partCount: count(parts.id),
+    })
+    .from(series)
+    .leftJoin(parts, eq(parts.seriesId, series.id))
+    .where(eq(series.userId, userId))
+    .groupBy(series.id)
+    .orderBy(sql`${series.createdAt} desc`);
+}

@@ -281,3 +281,10 @@ No circular imports from modules into `app/`.
 - Part `platform` is limited to instagram, tiktok and youtube in the MVP; `vm.tiktok.com` links are flagged `needsResolve` and rejected by the repository until the oEmbed module resolves them.
 - Follow tokens: SHA-256 hex of a 32-byte random token (`src/modules/follow/tokens.ts`).
 - Repository integration tests run only when `TEST_DATABASE_URL` points at a migrated database.
+
+### Dashboard notes (M1 part 2)
+
+- Mutations are server actions in `app/(dashboard)/dashboard/actions.ts`; each re-checks the session and every repository call is scoped by `user_id` (cross-creator access is covered by integration tests).
+- `POST /api/dashboard/oembed` is session-required and rate limited (20/min per user, in-memory per process). Official oEmbed only: YouTube and TikTok without a token, Instagram only with `INSTAGRAM_OEMBED_TOKEN`; 4 s timeout, failures never block saving a part.
+- A title is required to add a part; the UI states whether the cover was fetched or entered by hand (`thumbnail_source`).
+- Reordering uses up/down buttons (drag-and-drop is optional and not built).

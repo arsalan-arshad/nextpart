@@ -109,4 +109,57 @@ describe.skipIf(!url)("series repository (integration)", () => {
       code: "PUBLISH_NEEDS_HANDLE",
     });
   });
+
+  it("never lets another creator read or mutate a series or its parts", async () => {
+    const repo = await import("./series-repository");
+    const tag = randomUUID().slice(0, 8);
+    const owner = await newUser(`ow.${tag}`);
+    const intruder = await newUser(`in.${tag}`);
+    const s = await repo.createSeries(owner.id, { title: "Mine", slug: "mine" });
+    const part = await repo.addPart(owner.id, s.id, {
+      url: "https://www.youtube.com/shorts/abcdef77",
+    });
+
+    expect(await repo.getOwnedSeries(intruder.id, s.id)).toBeNull();
+    expect(await repo.listOwnedSeries(intruder.id)).toEqual([]);
+    await expect(repo.updateSeries(intruder.id, s.id, { title: "Hacked" })).rejects.toMatchObject({
+      code: "SERIES_NOT_FOUND",
+    });
+    await expect(repo.updatePart(intruder.id, part.id, { title: "Hacked" })).rejects.toMatchObject({
+      code: "PART_NOT_FOUND",
+    });
+    await expect(repo.deletePart(intruder.id, part.id)).rejects.toMatchObject({
+      code: "PART_NOT_FOUND",
+    });
+    await expect(repo.publishSeries(intruder.id, s.id)).rejects.toMatchObject({
+      code: "SERIES_NOT_FOUND",
+    });
+    await expect(repo.unpublishSeries(intruder.id, s.id)).rejects.toMatchObject({
+      code: "SERIES_NOT_FOUND",
+    });
+    await expect(repo.deleteSeries(intruder.id, s.id)).rejects.toMatchObject({
+      code: "SERIES_NOT_FOUND",
+    });
+
+    const intact = await repo.getOwnedSeries(owner.id, s.id);
+    expect(intact?.title).toBe("Mine");
+    expect(await repo.listParts(s.id)).toHaveLength(1);
+  });
+
+  it("freezes the slug after first publish and keeps it unique per creator", async () => {
+    const repo = await import("./series-repository");
+    const tag = randomUUID().slice(0, 8);
+    const u = await newUser(`sl.${tag}`);
+    const a = await repo.createSeries(u.id, { title: "A", slug: "aaa" });
+    await repo.createSeries(u.id, { title: "B", slug: "bbb" });
+    await expect(repo.updateSeries(u.id, a.id, { slug: "bbb" })).rejects.toMatchObject({
+      code: "SLUG_TAKEN",
+    });
+    expect((await repo.updateSeries(u.id, a.id, { slug: "ccc" })).slug).toBe("ccc");
+    await repo.addPart(u.id, a.id, { url: "https://www.youtube.com/shorts/abcdef55" });
+    await repo.publishSeries(u.id, a.id);
+    await expect(repo.updateSeries(u.id, a.id, { slug: "ddd" })).rejects.toMatchObject({
+      code: "SLUG_INVALID",
+    });
+  });
 });
