@@ -30,9 +30,9 @@ Goal: a signed-in creator can claim a handle, CRUD series and parts, paste links
 
 - [x] Schema and migrations for users, series, parts, follows, analytics_events, email_outbox (see ARCHITECTURE)
 - [x] Auth.js email magic link actually signs the creator in and out (Resend in production, ethereal/console in dev)
-- [~] US-01, US-02: login works; unique handle rules + `setHandle` repository done, the handle-claim UI arrives with the dashboard (prompt 03)
-- [ ] US-03, US-04, US-05, US-06: series and parts CRUD, reorder, oEmbed preview with manual fallback, publish rules
-- [ ] Dashboard list / new / edit screens, mobile-usable
+- [x] US-01, US-02: login + unique handle
+- [x] US-03, US-04, US-05, US-06: series and parts CRUD, reorder, oEmbed preview with manual fallback, publish rules (cover upload deferred: pasted cover URL only until S3/R2 storage is configured)
+- [x] Dashboard list / new / edit screens, mobile-usable
 - [x] Domain tests for handles, slugs, short codes, URL allowlist, reorder, publish guards
 - [x] Local seed helper for `@pallet.the.robot` and `@nanadotsays` (fake or documented placeholder links)
 - [x] No public leaks of drafts (public page and short link only read published series)

@@ -1,18 +1,82 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import Link from "next/link";
+import { HandleForm } from "@/components/dashboard/handle-form";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { auth } from "@/src/server/auth";
+import { getUserHandle, listOwnedSeriesWithCounts } from "@/src/server/series-repository";
 
 export const metadata: Metadata = { title: "Dashboard" };
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  // Protected stub: no sign-in provider is enabled until the data-model/dashboard prompts.
   const session = await auth();
-  if (!session) redirect("/login");
+  const userId = session!.user.id;
+  const [handle, list] = await Promise.all([
+    getUserHandle(userId),
+    listOwnedSeriesWithCounts(userId),
+  ]);
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <h1 className="text-3xl font-semibold">Dashboard</h1>
-      <p className="mt-2 text-muted-foreground">Coming soon.</p>
+    <main className="space-y-8">
+      {!handle && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Choose your handle</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="mb-4 text-sm text-muted-foreground">
+              Your handle appears in your public links. You can start drafts now, but you need one
+              to publish.
+            </p>
+            <HandleForm current={null} />
+          </CardContent>
+        </Card>
+      )}
+
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-semibold">Your series</h1>
+          <Button asChild>
+            <Link href="/dashboard/series/new">New series</Link>
+          </Button>
+        </div>
+        {list.length === 0 ? (
+          <p className="text-muted-foreground">
+            No series yet. Create a draft and paste your part links.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {list.map((s) => (
+              <li key={s.id}>
+                <Link
+                  href={`/dashboard/series/${s.id}`}
+                  className="block rounded-lg border border-border p-4 hover:bg-muted"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium">{s.title}</span>
+                    <span
+                      className={`rounded px-2 py-0.5 text-xs ${s.isPublished ? "bg-green-100 text-green-800" : "bg-muted"}`}
+                    >
+                      {s.isPublished ? "Published" : "Draft"}
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {s.partCount} {s.partCount === 1 ? "part" : "parts"} · updated{" "}
+                    {s.updatedAt.toLocaleDateString("en", { dateStyle: "medium" })}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {handle && (
+        <section>
+          <HandleForm current={handle} />
+        </section>
+      )}
     </main>
   );
 }
