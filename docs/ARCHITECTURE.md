@@ -4,7 +4,7 @@ Implementation source of truth for the MVP. Update this file when you change tab
 
 ## 1. System shape
 
-One Next.js app on Railway, one Postgres instance, Resend for transactional email, optional S3-compatible storage (Cloudflare R2) for cover uploads.
+One Next.js app on Railway, one Postgres instance, Resend for transactional email, optional S3-compatible storage (Cloudflare R2) for caching part thumbnails (copied on save so expiring CDN links cannot break pages).
 
 ```text
 Viewer / Creator browser

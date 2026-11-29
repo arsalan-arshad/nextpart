@@ -15,7 +15,7 @@ Instagram's "Link a Reel" was removed on 28 October 2026, and Instagram's Series
 
 NextPart is a small companion page: you paste your own links (Instagram, TikTok, YouTube Shorts), and get one public page with the parts in order, a short link, a QR code, a "continue from part N" reminder on the viewer's device, optional email alerts for new parts, and a simple drop-off funnel.
 
-Honest limits: it is manual paste on purpose (no scraping, no importing someone else's grid), Instagram previews need a Meta token so you may type the title and cover yourself, and there is no cover upload or Telegram yet. It is open source (AGPL-3.0) and not affiliated with Meta.
+Honest limits: it is manual paste on purpose (no scraping, no importing someone else's grid), Instagram previews need a Meta token so you may type the title and cover yourself, and there is no Telegram alert yet. It is open source (AGPL-3.0) and not affiliated with Meta.
 
 Would love to hear what would make it useful for your series.
 
@@ -29,7 +29,7 @@ I make multi-part videos and got tired of viewers hunting my grid for part 2. In
 
 Stack: Next.js, Postgres/Drizzle, Auth.js magic links, Resend, on Railway. No viewer accounts, no IPs or emails in the analytics tables.
 
-MVP limits: links are pasted by hand (no scraping), Instagram previews need a Meta token, no cover upload yet.
+MVP limits: links are pasted by hand (no scraping), Instagram previews need a Meta token.
 
 Demo: <series link> · Code: https://github.com/arsalan-arshad/nextpart. Feedback welcome, especially on the setup docs.
 

@@ -30,7 +30,7 @@ Hosted: [nextpart.arsalandev.studio](https://nextpart.arsalandev.studio) (short 
 - Magic-link sign-in with rate limits, no passwords
 - Optional PostHog product analytics on non-viewer pages (off unless a key is set)
 
-Not built yet: cover upload, drag-and-drop reorder, Telegram alerts, localisation. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Not built yet: manual cover upload (thumbnails come from the video links and are cached in R2 when configured), drag-and-drop reorder, Telegram alerts, localisation. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
