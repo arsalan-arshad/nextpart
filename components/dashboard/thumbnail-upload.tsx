@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { MAX_UPLOAD_MB } from "@/src/modules/media";
 
 /** Uploads a cover image and hands back its permanent link. */
 export function ThumbnailUpload({
@@ -59,7 +60,7 @@ export function ThumbnailUpload({
       >
         {busy ? "Uploading…" : label}
       </Button>
-      <p className="text-xs text-muted-foreground">JPEG, PNG or WebP, up to 2 MB.</p>
+      <p className="text-xs text-muted-foreground">JPEG, PNG or WebP, up to {MAX_UPLOAD_MB} MB.</p>
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}
