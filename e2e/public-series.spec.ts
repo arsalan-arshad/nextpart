@@ -56,13 +56,13 @@ test("watch redirect goes to the official URL; unknown part 404s", async ({ requ
   );
 });
 
-test("progress: continue banner appears after a watch click", async ({ page, context }) => {
+test("progress: up-next banner points to the part after the one watched", async ({ page, context }) => {
   // Keep the test offline: stand in for the redirect to YouTube.
   await context.route("**/api/r/**", (route) => route.fulfill({ status: 200, body: "ok" }));
   await page.goto(`/@${fx.handle}/${fx.publishedSlug}`);
-  await page.getByTestId("watch-2").click();
+  await page.getByTestId("watch-1").click();
   await page.reload();
-  await expect(page.getByTestId("continue")).toContainText("Continue from part 2");
+  await expect(page.getByTestId("continue")).toContainText("Up next: part 2");
   await page.getByTestId("continue").click();
   await expect(page).toHaveURL(/#part-2$/);
 });
