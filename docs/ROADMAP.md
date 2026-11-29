@@ -72,10 +72,10 @@ Prompts: [prompts/08-landing-page.md](../prompts/08-landing-page.md), [prompts/0
 
 Goal: a public landing page, honest legal copy, a real open-source README, and a completed launch checklist for Arsalan to execute (you do not publish for him).
 
-- [ ] US-14: landing page with clear CTA, not impersonating Meta
-- [ ] Privacy and terms match ARCHITECTURE §8
+- [x] US-14: landing page with clear CTA, not impersonating Meta
+- [x] Privacy and terms match ARCHITECTURE §8 (still need Arsalan's legal review and a contact email)
 - [ ] README complete (run locally, stack, licence, screenshots or a GIF if available)
-- [ ] Footer credit, GitHub link placeholder, robots/sitemap
+- [x] Footer credit, GitHub link, robots/sitemap
 - [ ] [LAUNCH.md](../LAUNCH.md) walked through; dogfood checklist for Pallet and Nana Dot left for Arsalan
 - [ ] Accessibility pass on landing, dashboard, and public series page
 - [ ] Cost check: still on free/hobby tiers; no accidental paid vendor

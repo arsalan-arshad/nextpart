@@ -1,9 +1,12 @@
-import { brand } from "@/src/config/brand";
+import { appOrigin, brand } from "@/src/config/brand";
 
 export function SiteCredit() {
   return (
     <footer className="mt-12 border-t border-border pt-4 text-center text-xs text-muted-foreground">
-      Made with {brand.name}
+      Made with{" "}
+      <a href={appOrigin()} className="underline underline-offset-2">
+        {brand.name}
+      </a>
     </footer>
   );
 }
