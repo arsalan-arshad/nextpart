@@ -23,13 +23,13 @@ Local preview does not need custom domains: `http://localhost:3000` for both app
 2. Add a **PostgreSQL** plugin/service. Copy the `DATABASE_URL` Railway provides.
 3. Add a **GitHub** service from this repo (root is the Next.js app after M0). Railway should detect Next.js, run `pnpm install` and `pnpm build`, and start with `pnpm start` (or the default Next start).
 4. Set the Node version to **22** with `"engines": { "node": ">=22" }` in `package.json` and `.nvmrc` (keep them consistent). Railway's default builder is Railpack, which reads these; do not rely on a `NIXPACKS_NODE_VERSION` variable.
-5. Add a **release command** or post-deploy step that runs migrations **before** the new web process takes traffic:
+5. Run migrations **before** each new version takes traffic, using Railway's **Pre-deploy Command**: open the web service, then **Settings**, then **Deploy**, and set **Pre-deploy Command** to:
 
    ```bash
    pnpm db:migrate
    ```
 
-   Never run `drizzle-kit push` in production.
+   Railway runs it after the build and before the new version starts. If it fails, the deployment stops and the old version keeps running. It uses the service's own variables and the private network, so `DATABASE_URL` works as is. Set **Pre-deploy Timeout** to something like 300 seconds. `drizzle-kit` is a normal dependency so it is present in the deployed image. Never run `drizzle-kit push` in production.
 
 6. If you add the email outbox cron (M3), create a Railway Cron that `GET`s or `POST`s `/api/internal/send-outbox` on a short interval (e.g. every minute) with header `Authorization: Bearer $INTERNAL_CRON_SECRET`.
 
@@ -39,7 +39,7 @@ Local preview does not need custom domains: `http://localhost:3000` for both app
 Install:  pnpm install --frozen-lockfile
 Build:    pnpm build
 Start:    pnpm start
-Release:  pnpm db:migrate
+Pre-deploy: pnpm db:migrate
 ```
 
 If the app lives at the repo root, no root-directory setting is needed. If you later move it, set the Railway root directory accordingly.
