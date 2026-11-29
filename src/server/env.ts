@@ -16,6 +16,8 @@ export const envObject = z.object({
 
   NEXT_PUBLIC_APP_URL: z.preprocess(emptyToUndefined, z.url().default("http://localhost:3000")),
   NEXT_PUBLIC_SHORT_URL: z.preprocess(emptyToUndefined, z.url().default("http://localhost:3000")),
+  NEXT_PUBLIC_GITHUB_URL: z.preprocess(emptyToUndefined, z.url().optional()),
+  NEXT_PUBLIC_CONTACT_EMAIL: z.preprocess(emptyToUndefined, z.email().optional()),
   // Product analytics for the site owner (PostHog). Both optional; unset = analytics off.
   NEXT_PUBLIC_POSTHOG_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   NEXT_PUBLIC_POSTHOG_HOST: z.preprocess(

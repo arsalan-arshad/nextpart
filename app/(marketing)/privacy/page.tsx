@@ -1,54 +1,83 @@
 import type { Metadata } from "next";
+import { ContactLine } from "@/components/contact-line";
+import { brand } from "@/src/config/brand";
 
 export const metadata: Metadata = { title: "Privacy" };
 
+const H2 = "mt-8 text-xl font-semibold";
+
 export default function PrivacyPage() {
   return (
-    <article className="space-y-4">
+    <article className="space-y-3 leading-relaxed">
       <h1 className="text-3xl font-semibold">Privacy</h1>
       <p className="rounded-md border border-border bg-muted p-3 text-sm">
-        Draft. This text describes how the app is designed to work and has not been reviewed for
-        legal sufficiency. It will be completed and checked before launch.
+        This is a plain-language description of what {brand.name} does with data. It has not yet
+        been reviewed by a lawyer.
       </p>
-      <h2 className="text-xl font-semibold">What we do not do</h2>
-      <ul className="list-disc space-y-1 pl-6">
-        <li>Viewers do not need an account.</li>
-        <li>We do not store raw IP addresses in our database.</li>
-        <li>We do not sell or share email addresses.</li>
+
+      <h2 className={H2}>If you watch a series (no account)</h2>
+      <ul className="list-disc space-y-2 pl-6">
+        <li>You never need an account to view a series page.</li>
+        <li>
+          Where you left off is saved only in your own browser (local storage). It is never sent to
+          us. Clearing your site data resets it.
+        </li>
+        <li>
+          We set one first-party cookie called <code>np_vid</code>: a random identifier that is not
+          linked to your name or email. It lasts up to a year and lets creators see anonymous
+          totals, such as how many different visitors viewed or clicked a part. It is not used for
+          advertising or sold.
+        </li>
+        <li>
+          We count at most one page view per visitor per series per day, and each click on a part.
+          For a page view we may keep the web address you came from, without its query string. We do
+          not store IP addresses, email addresses or browser details in our database. (Our hosting
+          provider may keep ordinary server logs, which we do not copy into the app.)
+        </li>
+        <li>Creators see totals for their own series only. They do not see who you are.</li>
       </ul>
-      <h2 className="text-xl font-semibold">What is stored</h2>
-      <ul className="list-disc space-y-1 pl-6">
+
+      <h2 className={H2}>If you follow a series by email</h2>
+      <ul className="list-disc space-y-2 pl-6">
         <li>
-          Where you left off in a series is saved only in your own browser (localStorage). We do not
-          keep a copy on our servers.
-        </li>
-        <li>Creators sign in with their email address using a one-time link; no passwords.</li>
-        <li>
-          If you follow a series, we store your email address, the series, and when you confirmed or
-          unsubscribed. We use it only to ask you to confirm and to email you when a new part is
-          added to that series. Nothing is sent until you click the confirmation link. Every email
-          has an unsubscribe link that works without logging in. We never sell or share the list,
-          and creators see only follower counts, not addresses. To have your address removed, use
-          the unsubscribe link or contact the site owner.
+          We store your email address, the series, and when you confirmed or unsubscribed. Nothing
+          is sent until you click the confirmation link in the first email.
         </li>
         <li>
-          Page views and part clicks are counted with an anonymous cookie (a random id that does not
-          identify a person). We keep at most one page view per visitor per series per day, and
-          store the page you came from only as a web address without its query string. Creators see
-          totals only.
+          We use it only to ask you to confirm and to email you when a new part is added to that
+          series. Every email has an unsubscribe link that works without logging in.
         </li>
         <li>
-          Where you left off in a series is remembered only in your own browser (local storage). It
-          is never sent to us, and clearing your site data resets it.
+          We never sell or share the list. Creators see only a count of followers, not addresses.
+          Emails are sent through our email provider, Resend.
+        </li>
+        <li>You can unsubscribe at any time; the legal basis is your consent.</li>
+      </ul>
+
+      <h2 className={H2}>If you are a creator</h2>
+      <ul className="list-disc space-y-2 pl-6">
+        <li>You sign in with your email address using a one-time link. There are no passwords.</li>
+        <li>
+          We store your email, your handle, and the series and links you add. We only ever store
+          links that you paste. We do not scrape Instagram, TikTok or YouTube.
         </li>
         <li>
-          On the marketing, sign-in and creator pages (never on public series pages), the site owner
-          may use PostHog product analytics to see how the app is used. It sets no cookies, records
-          no sessions and honours Do Not Track.
+          Deleting a series deletes its parts, followers and statistics. To delete your whole
+          account, contact us.
         </li>
       </ul>
-      <p className="text-sm text-muted-foreground">
-        These features arrive in later milestones; this page will be updated to match what ships.
+
+      <h2 className={H2}>Product analytics on this website</h2>
+      <p>
+        On the landing, sign-in and creator pages (never on public series pages) the site owner may
+        use PostHog to see how the app is used. It sets no cookies, records no sessions, and
+        respects Do Not Track.
+      </p>
+
+      <h2 className={H2}>Deletion and questions</h2>
+      <p>
+        To have your data removed or to ask a question, use the unsubscribe link in any email, or
+        contact us via <ContactLine />.
       </p>
     </article>
   );

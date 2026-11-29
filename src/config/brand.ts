@@ -9,7 +9,25 @@ export const brand = {
   tagline: "Ordered series pages for multi-part Reels and Shorts.",
   description:
     "Group your multi-part Reels, TikToks and YouTube Shorts into one ordered page, so viewers can always find the next part.",
+  author: "Arsalan",
+  authorSite: "https://arsalandev.studio",
+  licence: "AGPL-3.0-or-later",
 } as const;
+
+const DEFAULT_GITHUB_URL = "https://github.com/arsalan-arshad/nextpart";
+
+/** Public source repository. Override with NEXT_PUBLIC_GITHUB_URL if it moves. */
+export function githubUrl(): string {
+  return process.env.NEXT_PUBLIC_GITHUB_URL || DEFAULT_GITHUB_URL;
+}
+
+/**
+ * Where people send deletion/privacy requests. Set NEXT_PUBLIC_CONTACT_EMAIL; when it is
+ * empty the legal pages fall back to the GitHub issues page instead of inventing an inbox.
+ */
+export function contactEmail(): string | null {
+  return process.env.NEXT_PUBLIC_CONTACT_EMAIL || null;
+}
 
 const DEFAULT_ORIGIN = "http://localhost:3000";
 
