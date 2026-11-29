@@ -1,5 +1,5 @@
-import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
-import { analyticsEvents, parts, series } from "@/src/db/schema";
+import { and, asc, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { analyticsEvents, parts, series, users } from "@/src/db/schema";
 import { getDb } from "@/src/server/db";
 import {
   buildFunnel,
@@ -23,7 +23,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * cannot both pass the check. No schema change needed. Returns true when a row was added.
  */
 export async function recordPageView(
-  input: { seriesId: string; visitorId: string; referrer?: string | null; now?: Date },
+  input: {
+    seriesId: string;
+    visitorId: string;
+    referrer?: string | null;
+    source?: string | null;
+    country?: string | null;
+    city?: string | null;
+    now?: Date;
+  },
   db: Db = getDb(),
 ): Promise<boolean> {
   const now = input.now ?? new Date();
@@ -35,8 +43,10 @@ export async function recordPageView(
   return db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`);
     const inserted = await tx.execute(sql`
-      insert into analytics_events (series_id, event_type, visitor_id, referrer, occurred_at)
+      insert into analytics_events
+        (series_id, event_type, visitor_id, referrer, source, country, city, occurred_at)
       select ${input.seriesId}::uuid, 'page_view', ${input.visitorId}::uuid, ${referrer},
+             ${input.source ?? null}, ${input.country ?? null}, ${input.city ?? null},
              ${now.toISOString()}::timestamptz
       where not exists (
         select 1 from analytics_events
@@ -77,7 +87,20 @@ export interface SeriesAnalytics {
   /** Share of page-view visitors who clicked something; null with no views. */
   clickThroughRate: number | null;
   funnel: FunnelStep[];
+  /** Unique visitors by where they came from, most first. */
+  sources: BreakdownRow[];
+  /** Unique visitors by country, most first (null label = unknown). */
+  countries: BreakdownRow[];
+  /** Unique visitors by city, top 10. */
+  cities: BreakdownRow[];
   hasData: boolean;
+}
+
+export interface BreakdownRow {
+  label: string | null;
+  /** Extra label (the country for a city). */
+  detail?: string | null;
+  visitors: number;
 }
 
 /** Per-series stats for a date range. Does NOT check ownership: see getOwnedSeriesAnalytics. */
@@ -132,6 +155,11 @@ export async function getSeriesAnalytics(
   const uniquePageViews = views?.unique ?? 0;
   const uniqueClickers = clickers?.unique ?? 0;
   const funnel = buildFunnel(rows);
+  const [sources, countries, cities] = await Promise.all([
+    breakdown(db, analyticsEvents.source, seriesId, range),
+    breakdown(db, analyticsEvents.country, seriesId, range),
+    breakdown(db, analyticsEvents.city, seriesId, range, analyticsEvents.country, 10),
+  ]);
   return {
     range,
     uniquePageViews,
@@ -139,6 +167,9 @@ export async function getSeriesAnalytics(
     uniqueClickers,
     clickThroughRate: clickThroughRate(uniquePageViews, uniqueClickers),
     funnel,
+    sources,
+    countries,
+    cities,
     hasData: uniquePageViews > 0 || funnel.some((s) => s.totalClicks > 0),
   };
 }
@@ -161,4 +192,95 @@ export async function getOwnedSeriesAnalytics(
     .limit(1);
   if (!owned) return null;
   return { series: owned, stats: await getSeriesAnalytics(seriesId, range, db) };
+}
+
+/** Unique page-view visitors grouped by one column. `seriesId` null means the whole site. */
+async function breakdown(
+  db: Db,
+  column: typeof analyticsEvents.source | typeof analyticsEvents.country | typeof analyticsEvents.city,
+  seriesId: string | null,
+  range: DateRange,
+  detail?: typeof analyticsEvents.country,
+  limit = 15,
+): Promise<BreakdownRow[]> {
+  const where = and(
+    seriesId ? eq(analyticsEvents.seriesId, seriesId) : undefined,
+    eq(analyticsEvents.eventType, "page_view"),
+    gte(analyticsEvents.occurredAt, range.from),
+    lt(analyticsEvents.occurredAt, range.to),
+    detail ? sql`${column} is not null` : undefined,
+  );
+  const visitors = sql<number>`count(distinct ${analyticsEvents.visitorId})::int`;
+  const query = db
+    .select({ label: column, detail: detail ?? sql<null>`null`, visitors })
+    .from(analyticsEvents)
+    .where(where)
+    .groupBy(column, ...(detail ? [detail] : []))
+    .orderBy(desc(visitors))
+    .limit(limit);
+  return (await query) as BreakdownRow[];
+}
+
+export interface SiteAnalytics {
+  range: DateRange;
+  uniqueVisitors: number;
+  pageViews: number;
+  partClicks: number;
+  newAccounts: number;
+  sources: BreakdownRow[];
+  countries: BreakdownRow[];
+  topSeries: { seriesId: string; title: string; handle: string | null; slug: string; visitors: number }[];
+}
+
+/** Whole-site totals for the admin. */
+export async function getSiteAnalytics(
+  range: DateRange = rangeFromDays(DEFAULT_RANGE_DAYS, new Date()),
+  db: Db = getDb(),
+): Promise<SiteAnalytics> {
+  const inRange = and(
+    gte(analyticsEvents.occurredAt, range.from),
+    lt(analyticsEvents.occurredAt, range.to),
+  );
+  const [totals] = await db
+    .select({
+      uniqueVisitors: sql<number>`count(distinct ${analyticsEvents.visitorId}) filter (where ${analyticsEvents.eventType} = 'page_view')::int`,
+      pageViews: sql<number>`count(*) filter (where ${analyticsEvents.eventType} = 'page_view')::int`,
+      partClicks: sql<number>`count(*) filter (where ${analyticsEvents.eventType} = 'part_click')::int`,
+    })
+    .from(analyticsEvents)
+    .where(inRange);
+  const [accounts] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(users)
+    .where(and(gte(users.createdAt, range.from), lt(users.createdAt, range.to)));
+  const [sources, countries] = await Promise.all([
+    breakdown(db, analyticsEvents.source, null, range),
+    breakdown(db, analyticsEvents.country, null, range),
+  ]);
+  const visitors = sql<number>`count(distinct ${analyticsEvents.visitorId})::int`;
+  const topSeries = await db
+    .select({
+      seriesId: series.id,
+      title: series.title,
+      handle: users.handle,
+      slug: series.slug,
+      visitors,
+    })
+    .from(analyticsEvents)
+    .innerJoin(series, eq(series.id, analyticsEvents.seriesId))
+    .innerJoin(users, eq(users.id, series.userId))
+    .where(and(eq(analyticsEvents.eventType, "page_view"), inRange))
+    .groupBy(series.id, users.handle)
+    .orderBy(desc(visitors))
+    .limit(10);
+  return {
+    range,
+    uniqueVisitors: totals?.uniqueVisitors ?? 0,
+    pageViews: totals?.pageViews ?? 0,
+    partClicks: totals?.partClicks ?? 0,
+    newAccounts: accounts?.n ?? 0,
+    sources,
+    countries,
+    topSeries,
+  };
 }

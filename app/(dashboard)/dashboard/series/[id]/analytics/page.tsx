@@ -5,6 +5,7 @@ import { z } from "zod";
 import { formatPercent, parseRangeDays, rangeFromDays, RANGE_DAYS } from "@/src/modules/analytics";
 import { getOwnedSeriesAnalytics } from "@/src/server/analytics-repository";
 import { auth } from "@/src/server/auth";
+import { BreakdownTable } from "@/components/analytics/breakdown-table";
 
 export const metadata: Metadata = { title: "Analytics" };
 export const dynamic = "force-dynamic";
@@ -46,8 +47,8 @@ export default async function AnalyticsPage({
         </Link>
         <h1 className="text-2xl font-semibold">Analytics: {series.title}</h1>
         <p className="text-sm text-muted-foreground">
-          Only you can see this. Counts are anonymous: a cookie in the viewer&apos;s browser, no IP
-          addresses or emails.
+          Only you can see this. Counts are anonymous: a cookie in the viewer&apos;s browser and an
+          approximate country and city. No IP addresses or emails are stored.
         </p>
       </div>
 
@@ -95,6 +96,16 @@ export default async function AnalyticsPage({
               <dd className="text-2xl font-semibold">{formatPercent(stats.clickThroughRate)}</dd>
             </div>
           </dl>
+
+          <div className="grid gap-8 md:grid-cols-2">
+            <BreakdownTable title="Where visitors came from" kind="source" rows={stats.sources} />
+            <BreakdownTable title="Countries" kind="country" rows={stats.countries} />
+          </div>
+          <BreakdownTable title="Top cities" kind="city" rows={stats.cities} />
+          <p className="text-xs text-muted-foreground">
+            Places are approximate and come from the visitor&apos;s network, so a city can be off.
+            Views from before this was added have no source or place.
+          </p>
 
           <section className="space-y-2">
             <h2 className="text-lg font-semibold">Funnel by part</h2>
