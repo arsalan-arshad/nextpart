@@ -3,10 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { randomInt } from "node:crypto";
+import { generateVerifyCode, normalizeProfileUrl } from "@/src/modules/verification";
 import { looksLikeImageUrl, SeriesError, suggestSlug } from "@/src/modules/series";
 import { auth } from "@/src/server/auth";
 import * as repo from "@/src/server/series-repository";
+import { rateLimit } from "@/src/server/rate-limit";
 import { cacheThumbnail } from "@/src/server/thumb-cache";
+import * as verification from "@/src/server/verification-repository";
 
 export interface FormState {
   error?: string;
@@ -246,4 +250,44 @@ export async function movePartAction(formData: FormData): Promise<void> {
     back(seriesId, message(error));
   }
   back(seriesId);
+}
+
+/* ------------------------------- verification ------------------------------- */
+
+export async function requestVerificationAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const userId = await requireUserId();
+  const link = normalizeProfileUrl(String(formData.get("profileUrl") ?? ""));
+  if (!link) {
+    return {
+      error:
+        "Paste the link to your profile page on Instagram, TikTok or YouTube, not to a single post.",
+    };
+  }
+  if (!rateLimit(`verify:${userId}`, 5, 60 * 60 * 1000)) {
+    return { error: "Too many requests. Try again in an hour." };
+  }
+  try {
+    const state = await verification.getVerificationState(userId);
+    if (state.verifiedAt) return { error: "You are already verified." };
+    if (state.pending) return { error: "You already have a request waiting for review." };
+    await verification.createVerificationRequest({
+      userId,
+      platform: link.platform,
+      profileUrl: link.url,
+      code: generateVerifyCode((n) => randomInt(n)),
+    });
+  } catch (error) {
+    return { error: message(error) };
+  }
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
+
+export async function cancelVerificationAction(): Promise<void> {
+  const userId = await requireUserId();
+  await verification.cancelVerificationRequest(userId);
+  revalidatePath("/dashboard");
 }

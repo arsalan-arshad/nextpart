@@ -41,6 +41,8 @@ export const users = pgTable(
     bio: text("bio"),
     /** Set by an admin: the account and all its series are hidden from the public. */
     suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+    /** Set by an admin after checking the creator controls the linked social account. */
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -245,3 +247,27 @@ export const moderationLog = pgTable("moderation_log", {
   userId: uuid("user_id"),
   createdAt: createdAt(),
 });
+
+/** Creator asks to be verified: puts `code` in a social bio, an admin checks it by hand. */
+export const verificationRequests = pgTable(
+  "verification_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** instagram | tiktok | youtube */
+    platform: text("platform").notNull(),
+    profileUrl: text("profile_url").notNull(),
+    code: text("code").notNull(),
+    /** pending | approved | rejected */
+    status: text("status").notNull().default("pending"),
+    createdAt: createdAt(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("verification_one_pending_per_user")
+      .on(t.userId)
+      .where(sql`${t.status} = 'pending'`),
+  ],
+);

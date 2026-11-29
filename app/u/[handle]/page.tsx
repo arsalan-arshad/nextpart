@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Cover } from "@/components/series/cover";
+import { VerifiedBadge } from "@/components/verified-badge";
 import { SiteCredit } from "@/components/series/site-credit";
 import { appOrigin, profileUrl } from "@/src/config/brand";
 import { JsonLd } from "@/src/lib/jsonld";
@@ -56,7 +57,9 @@ export default async function ProfilePage({ params }: { params: Params }) {
           mainEntity: { "@type": "Person", name: `@${data.handle}`, url: profileUrl(data.handle) },
         }}
       />
-      <h1 className="text-3xl font-semibold">@{data.handle}</h1>
+      <h1 className="text-3xl font-semibold">
+        @{data.handle} {data.verified && <VerifiedBadge />}
+      </h1>
       {data.bio && <p className="mt-2 text-muted-foreground">{data.bio}</p>}
 
       {data.series.length === 0 ? (

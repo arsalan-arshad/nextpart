@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { VerifyForm } from "@/components/dashboard/verify-form";
+import { VerifiedBadge } from "@/components/verified-badge";
+import { getVerificationState } from "@/src/server/verification-repository";
 import { HandleForm } from "@/components/dashboard/handle-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,10 +16,11 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const session = await auth();
   const userId = session!.user.id;
-  const [handle, list, suspended] = await Promise.all([
+  const [handle, list, suspended, verify] = await Promise.all([
     getUserHandle(userId),
     listOwnedSeriesWithCounts(userId),
     isSuspended(userId),
+    getVerificationState(userId),
   ]);
 
   return (
@@ -42,6 +46,31 @@ export default async function DashboardPage() {
               to publish.
             </p>
             <HandleForm current={null} />
+          </CardContent>
+        </Card>
+      )}
+
+      {handle && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              Verification {verify.verifiedAt && <VerifiedBadge />}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {verify.verifiedAt ? (
+              <p className="text-sm text-muted-foreground">
+                Viewers see a Verified badge next to @{handle}.
+              </p>
+            ) : (
+              <>
+                <p className="mb-4 text-sm text-muted-foreground">
+                  Show viewers the account is really yours. Paste your profile link, add a short
+                  code to your bio, and we confirm it.
+                </p>
+                <VerifyForm pending={verify.pending} rejected={verify.lastRejected} />
+              </>
+            )}
           </CardContent>
         </Card>
       )}
