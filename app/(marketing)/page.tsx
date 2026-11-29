@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { brand, githubUrl } from "@/src/config/brand";
+import { appOrigin, brand, githubUrl } from "@/src/config/brand";
+import { JsonLd } from "@/src/lib/jsonld";
 import { ogImage } from "@/src/lib/og-meta";
 import { auth } from "@/src/server/auth";
 
@@ -48,6 +49,33 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-16 pt-8 sm:pt-14">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "@id": `${appOrigin()}/#website`,
+              name: brand.name,
+              url: appOrigin(),
+              description: brand.description,
+            },
+            {
+              "@type": "SoftwareApplication",
+              name: brand.name,
+              url: appOrigin(),
+              description: brand.description,
+              applicationCategory: "MultimediaApplication",
+              operatingSystem: "Web",
+              isAccessibleForFree: true,
+              license: "https://www.gnu.org/licenses/agpl-3.0.html",
+              codeRepositoryUrl: githubUrl(),
+              offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+              author: { "@type": "Person", name: brand.author, url: brand.authorSite },
+            },
+          ],
+        }}
+      />
       <section className="space-y-5">
         <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
           Make sure viewers can always find part 2.

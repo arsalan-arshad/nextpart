@@ -7,7 +7,8 @@ import { Cover } from "@/components/series/cover";
 import { ContinueBanner, WatchLink } from "@/components/series/progress";
 import { FollowForm } from "@/components/series/follow-form";
 import { SiteCredit } from "@/components/series/site-credit";
-import { seriesUrl } from "@/src/config/brand";
+import { appOrigin, profileUrl, seriesUrl } from "@/src/config/brand";
+import { JsonLd } from "@/src/lib/jsonld";
 import { ogImage } from "@/src/lib/og-meta";
 import { pickCover } from "@/src/modules/series/cover";
 import { parseVisitorId, VISITOR_COOKIE } from "@/src/lib/visitor";
@@ -74,8 +75,53 @@ export default async function SeriesPage({
 
   const cover = pickCover(data.coverUrl, data.parts[0]?.thumbnailUrl);
 
+  const pageUrl = seriesUrl(data.ownerHandle, data.slug);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${pageUrl}#page`,
+        url: pageUrl,
+        name: data.title,
+        description: data.description ?? `${data.parts.length} parts, in order.`,
+        author: {
+          "@type": "Person",
+          name: `@${data.ownerHandle}`,
+          url: profileUrl(data.ownerHandle),
+        },
+        isPartOf: { "@type": "WebSite", name: "NextPart", url: appOrigin() },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: data.parts.length,
+          itemListOrder: "https://schema.org/ItemListOrderAscending",
+          itemListElement: data.parts.map((p) => ({
+            "@type": "ListItem",
+            position: p.position,
+            name: p.title ?? `Part ${p.position}`,
+            url: `${pageUrl}#part-${p.position}`,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "NextPart", item: appOrigin() },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: `@${data.ownerHandle}`,
+            item: profileUrl(data.ownerHandle),
+          },
+          { "@type": "ListItem", position: 3, name: data.title, item: pageUrl },
+        ],
+      },
+    ],
+  };
+
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:px-6">
+      <JsonLd data={jsonLd} />
       <header className="space-y-3">
         {cover && <Cover src={cover} label="" className="aspect-video w-full" />}
         <p className="text-sm text-muted-foreground">

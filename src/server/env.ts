@@ -29,6 +29,9 @@ export const envObject = z.object({
     (v) => normalizeContactEmail(typeof v === "string" ? v : undefined) ?? undefined,
     z.email().optional(),
   ),
+  // Search engine site verification (optional meta tags; DNS verification needs none).
+  NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: z.preprocess(emptyToUndefined, z.string().optional()),
+  NEXT_PUBLIC_BING_SITE_VERIFICATION: z.preprocess(emptyToUndefined, z.string().optional()),
   // Product analytics for the site owner (PostHog). Both optional; unset = analytics off.
   NEXT_PUBLIC_POSTHOG_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   NEXT_PUBLIC_POSTHOG_HOST: z.preprocess(

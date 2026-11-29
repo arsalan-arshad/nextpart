@@ -65,6 +65,8 @@ ADMIN_EMAIL=
 ADMIN_PASSWORD_HASH=         # from `pnpm admin:hash` (run locally; paste only the hash into Railway)
 
 # Optional public values (inlined at build time)
+NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=   # only if you verify Search Console with the HTML tag
+NEXT_PUBLIC_BING_SITE_VERIFICATION=
 NEXT_PUBLIC_CONTACT_EMAIL=    # shown on privacy/terms; falls back to GitHub issues when empty
 NEXT_PUBLIC_GITHUB_URL=       # footer link; defaults to https://github.com/arsalan-arshad/nextpart
 NEXT_PUBLIC_POSTHOG_KEY=      # optional, see PostHog below; empty keeps analytics off
@@ -224,3 +226,25 @@ Instagram thumbnail links are temporary. With the `S3_*` variables set, a thumbn
 5. Redeploy. To move thumbnails that already exist, run `pnpm thumbs:cache` once with the same variables in your local `.env.local`.
 
 Only https image links on public addresses are copied (no redirects, 2.5 MB cap, JPEG/PNG/WebP/GIF). Files are stored by content hash, so duplicates cost nothing.
+
+
+
+## Admin moderation
+
+Anyone can report a series or account from its public page (`/report`). Reports land in `/admin` (sign in with `ADMIN_EMAIL` and the password behind `ADMIN_PASSWORD_HASH`). From there you can dismiss a report, hide a series (it returns 404 and leaves the sitemap), or suspend an account (all its series are hidden and it cannot publish).
+
+1. Locally run `pnpm admin:hash`, type a password of 12+ characters, and copy the printed `scrypt:...` value.
+2. In Railway set `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH`, then redeploy. Changing either value or `AUTH_SECRET` signs the admin out.
+3. Open `/admin/login`. Sign-in is limited to 8 attempts per 15 minutes per address.
+
+Restoring a suspended account un-hides all of its series, including any hidden individually before.
+
+## Search engines and AI search
+
+The app already serves `/sitemap.xml` (home, FAQ, how it works, and every visible published series and creator page), `/robots.txt` (search and AI crawlers allowed on public pages; dashboard, API, admin and report pages blocked), `/llms.txt`, page titles, canonical URLs, Open Graph cards and structured data. Nothing can guarantee indexing or ranking, but these are the steps only you can do:
+
+1. Google Search Console: add the property `nextpart.arsalandev.studio`. Easiest is the **Domain** property with a DNS TXT record at your DNS host. Alternatively choose the HTML tag method and put the value in `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, then redeploy.
+2. Search Console, Sitemaps: submit `https://nextpart.arsalandev.studio/sitemap.xml`.
+3. Optional: Bing Webmaster Tools, import from Search Console, same sitemap.
+4. Publish at least one real series first, since an empty site gives crawlers little to index. Share the series link from your profiles; links from real pages are the main way new sites get found.
+5. After a few days, check Search Console, Pages, for "Discovered" or "Crawled, not indexed" and tell me what it shows.

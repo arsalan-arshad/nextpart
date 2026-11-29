@@ -8,6 +8,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(appOrigin()),
   title: { default: brand.name, template: `%s · ${brand.name}` },
   description: brand.description,
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
   openGraph: {
     type: "website",
     siteName: brand.name,
