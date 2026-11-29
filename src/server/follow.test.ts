@@ -14,6 +14,20 @@ class FakeMailer implements Mailer {
   }
 }
 
+/** Same module, but requestFollow also runs the deferred mail delivery and returns a plain result. */
+async function followModule() {
+  const m = await import("./follow-service");
+  return {
+    ...m,
+    requestFollow: async (...args: Parameters<typeof m.requestFollow>) => {
+      const r = await m.requestFollow(...args);
+      if (!r.ok) return r;
+      await r.deliver();
+      return { ok: true as const };
+    },
+  };
+}
+
 const tokenFrom = (m: MailMessage | undefined, path: string) =>
   decodeURIComponent(
     new URL(
@@ -56,7 +70,7 @@ describe.skipIf(!url)("follow + outbox (integration)", () => {
   }
 
   it("double opt-in: pending gets nothing, confirmed gets new-part mail, unsubscribed stops", async () => {
-    const { requestFollow, processOutbox } = await import("./follow-service");
+    const { requestFollow, processOutbox } = await followModule();
     const { confirmFollow, unsubscribeFollow } = await import("./follow-repository");
     const { userId, seriesId, handle, repo } = await publishedSeries();
     const mailer = new FakeMailer();
@@ -121,7 +135,7 @@ describe.skipIf(!url)("follow + outbox (integration)", () => {
   });
 
   it("drafts never notify, and unpublished/unknown series 404", async () => {
-    const { requestFollow } = await import("./follow-service");
+    const { requestFollow } = await followModule();
     const { getDb } = await import("./db");
     const { emailOutbox } = await import("@/src/db/schema");
     const { userId, seriesId, handle, repo } = await publishedSeries();
@@ -149,7 +163,7 @@ describe.skipIf(!url)("follow + outbox (integration)", () => {
   });
 
   it("skips queued mail when the follower unsubscribed or the series was unpublished; retries failures", async () => {
-    const { requestFollow, processOutbox } = await import("./follow-service");
+    const { requestFollow, processOutbox } = await followModule();
     const { confirmFollow } = await import("./follow-repository");
     const { userId, seriesId, handle, repo } = await publishedSeries();
     const mailer = new FakeMailer();
@@ -178,5 +192,30 @@ describe.skipIf(!url)("follow + outbox (integration)", () => {
       skipped: 1,
       failed: 0,
     });
+  });
+
+  it("cancels queued mail on unsubscribe so a later resubscribe can't receive stale messages", async () => {
+    const { requestFollow, processOutbox } = await followModule();
+    const { confirmFollow, unsubscribeFollow } = await import("./follow-repository");
+    const { signUnsubscribeToken } = await import("@/src/modules/follow");
+    const { getDb } = await import("./db");
+    const { follows } = await import("@/src/db/schema");
+    const { eq } = await import("drizzle-orm");
+    const { userId, seriesId, handle, repo } = await publishedSeries();
+    const mailer = new FakeMailer();
+    await requestFollow({ handle, slug: "followed", email: "e@f.co" }, { mailer, secret });
+    await confirmFollow(tokenFrom(mailer.sent[0], "/api/follow/confirm"));
+    await repo.addPart(userId, seriesId, {
+      url: "https://www.youtube.com/shorts/abcdef47",
+      title: "Six",
+    });
+
+    const [row] = await getDb().select().from(follows).where(eq(follows.email, "e@f.co"));
+    await unsubscribeFollow(signUnsubscribeToken(row!.id, secret), secret);
+    await requestFollow({ handle, slug: "followed", email: "e@f.co" }, { mailer, secret });
+    await confirmFollow(tokenFrom(mailer.sent[1], "/api/follow/confirm"));
+
+    expect((await processOutbox({ mailer, secret })).sent).toBe(0);
+    expect(mailer.sent).toHaveLength(2); // only the two confirmation mails
   });
 });

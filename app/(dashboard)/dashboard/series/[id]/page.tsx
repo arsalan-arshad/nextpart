@@ -8,6 +8,7 @@ import { SeriesForm } from "@/components/dashboard/series-form";
 import { Button } from "@/components/ui/button";
 import { seriesUrl, shortUrl } from "@/src/config/brand";
 import { auth } from "@/src/server/auth";
+import { countConfirmedFollowers } from "@/src/server/follow-repository";
 import { getOwnedSeries, getUserHandle, listParts } from "@/src/server/series-repository";
 import { deleteSeriesAction, publishAction, unpublishAction } from "../../actions";
 
@@ -29,7 +30,11 @@ export default async function EditSeriesPage({
   const userId = session!.user.id;
   const series = await getOwnedSeries(userId, id);
   if (!series) notFound();
-  const [handle, parts] = await Promise.all([getUserHandle(userId), listParts(id)]);
+  const [handle, parts, followers] = await Promise.all([
+    getUserHandle(userId),
+    listParts(id),
+    countConfirmedFollowers(id),
+  ]);
 
   return (
     <main className="space-y-10">
@@ -39,7 +44,8 @@ export default async function EditSeriesPage({
         </Link>
         <h1 className="text-2xl font-semibold">{series.title}</h1>
         <p className="text-sm text-muted-foreground">
-          {series.isPublished ? "Published" : "Draft (not visible to anyone else)"}
+          {series.isPublished ? "Published" : "Draft (not visible to anyone else)"} · {followers}{" "}
+          {followers === 1 ? "follower" : "followers"}
         </p>
       </div>
 

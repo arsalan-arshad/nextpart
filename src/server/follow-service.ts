@@ -5,7 +5,7 @@ import { getDb } from "@/src/server/db";
 import { getEnv } from "@/src/server/env";
 import {
   MAX_ATTEMPTS,
-  claimDueOutbox,
+  leaseDueOutbox,
   markOutboxFailed,
   markOutboxSent,
   startFollow,
@@ -25,7 +25,14 @@ export const confirmUrl = (token: string) =>
   `${appOrigin()}/api/follow/confirm?token=${encodeURIComponent(token)}`;
 
 export type RequestFollowResult =
-  { ok: true } | { ok: false; code: "SERIES_NOT_FOUND" | "EMAIL_INVALID" };
+  | {
+      ok: true;
+      /** Sends the confirm mail. Run after responding so timing doesn't reveal follower state. */
+      deliver: () => Promise<void>;
+    }
+  | { ok: false; code: "SERIES_NOT_FOUND" | "EMAIL_INVALID" };
+
+const nothingToSend = async () => {};
 
 /**
  * US-11. The result is identical for new, pending and already-confirmed emails so the
@@ -41,29 +48,33 @@ export async function requestFollow(
   if (!found) return { ok: false, code: "SERIES_NOT_FOUND" };
 
   // Don't let the form be used to spam one inbox: 3 per hour per (series, email).
-  if (!rateLimit(`follow:${found.id}:${parsed.email}`, 3, 3_600_000)) return { ok: true };
+  if (!rateLimit(`follow:${found.id}:${parsed.email}`, 3, 3_600_000))
+    return { ok: true, deliver: nothingToSend };
 
   const secret = deps.secret ?? followSecret();
   const mailer = deps.mailer ?? getMailer();
   const result = await startFollow({ seriesId: found.id, email: parsed.email, secret });
-  if (!result.confirmToken) return { ok: true };
+  const token = result.confirmToken;
+  if (!token) return { ok: true, deliver: nothingToSend };
 
-  try {
-    await mailer.send(
-      confirmFollowEmail({
-        to: parsed.email,
-        seriesTitle: found.title,
-        confirmUrl: confirmUrl(result.confirmToken),
-        unsubscribeUrl: unsubscribeUrl(signUnsubscribeToken(result.followId, secret)),
-      }),
-    );
-  } catch (error) {
-    console.error(
-      "follow confirm email failed",
-      error instanceof Error ? error.message : "unknown",
-    );
-  }
-  return { ok: true };
+  const deliver = async () => {
+    try {
+      await mailer.send(
+        confirmFollowEmail({
+          to: parsed.email,
+          seriesTitle: found.title,
+          confirmUrl: confirmUrl(token),
+          unsubscribeUrl: unsubscribeUrl(signUnsubscribeToken(result.followId, secret)),
+        }),
+      );
+    } catch (error) {
+      console.error(
+        "follow confirm email failed",
+        error instanceof Error ? error.message : "unknown",
+      );
+    }
+  };
+  return { ok: true, deliver };
 }
 
 export interface OutboxRunResult {
@@ -85,39 +96,39 @@ export async function processOutbox(
   const now = deps.now ?? new Date();
   const result: OutboxRunResult = { sent: 0, skipped: 0, failed: 0 };
 
-  await getDb().transaction(async (tx) => {
-    const items = await claimDueOutbox(tx, deps.batch ?? 50, now);
-    for (const item of items) {
-      if (!item.deliverable) {
-        await markOutboxSent(tx, item.id, now, "skipped: no longer deliverable");
-        result.skipped += 1;
-        continue;
-      }
-      try {
-        await mailer.send(
-          partAddedEmail({
-            to: item.toEmail,
-            seriesTitle: item.seriesTitle,
-            partPosition: item.partPosition,
-            partTitle: item.partTitle,
-            seriesUrl: seriesUrl(item.ownerHandle, item.seriesSlug),
-            unsubscribeUrl: unsubscribeUrl(signUnsubscribeToken(item.followId, secret)),
-          }),
-        );
-        await markOutboxSent(tx, item.id, now);
-        result.sent += 1;
-      } catch (error) {
-        await markOutboxFailed(
-          tx,
-          item.id,
-          item.attempts,
-          now,
-          error instanceof Error ? error.message : "send failed",
-        );
-        result.failed += 1;
-      }
+  const db = getDb();
+  const items = await leaseDueOutbox(db, deps.batch ?? 50, now);
+  for (const item of items) {
+    if (!item.deliverable) {
+      await markOutboxSent(db, item.id, now, "skipped: no longer deliverable");
+      result.skipped += 1;
+      continue;
     }
-  });
+    try {
+      await mailer.send(
+        partAddedEmail({
+          to: item.toEmail,
+          seriesTitle: item.seriesTitle,
+          partPosition: item.partPosition,
+          partTitle: item.partTitle,
+          seriesUrl: seriesUrl(item.ownerHandle, item.seriesSlug),
+          unsubscribeUrl: unsubscribeUrl(signUnsubscribeToken(item.followId, secret)),
+        }),
+      );
+    } catch (error) {
+      await markOutboxFailed(
+        db,
+        item.id,
+        item.attempts,
+        now,
+        error instanceof Error ? error.message : "send failed",
+      );
+      result.failed += 1;
+      continue;
+    }
+    await markOutboxSent(db, item.id, now);
+    result.sent += 1;
+  }
   return result;
 }
 

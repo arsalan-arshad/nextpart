@@ -101,6 +101,11 @@ export async function unsubscribeFollow(
     .update(follows)
     .set({ unsubscribedAt: now })
     .where(and(eq(follows.id, followId), isNull(follows.unsubscribedAt)));
+  // Cancel mail already queued for this follower so a later resubscribe can't receive it.
+  await db
+    .update(emailOutbox)
+    .set({ sentAt: now, lastError: "skipped: unsubscribed" })
+    .where(and(isNull(emailOutbox.sentAt), sql`${emailOutbox.payload}->>'followId' = ${followId}`));
   const [row] = await db
     .select({ id: follows.id })
     .from(follows)
@@ -225,22 +230,22 @@ export async function claimDueOutbox(tx: Tx, limit: number, now: Date): Promise<
   return items;
 }
 
-export async function markOutboxSent(tx: Tx, id: string, now: Date, note?: string) {
-  await tx
+export async function markOutboxSent(db: Db | Tx, id: string, now: Date, note?: string) {
+  await db
     .update(emailOutbox)
     .set({ sentAt: now, lastError: note ?? null })
     .where(eq(emailOutbox.id, id));
 }
 
 export async function markOutboxFailed(
-  tx: Tx,
+  db: Db | Tx,
   id: string,
   attempts: number,
   now: Date,
   error: string,
 ) {
   const backoffMs = Math.min(attempts + 1, MAX_ATTEMPTS) * 15 * 60_000;
-  await tx
+  await db
     .update(emailOutbox)
     .set({
       attempts: attempts + 1,
@@ -248,4 +253,25 @@ export async function markOutboxFailed(
       scheduledAt: new Date(now.getTime() + backoffMs),
     })
     .where(eq(emailOutbox.id, id));
+}
+
+/** How long a claimed row stays invisible to other runs while its mail is being sent. */
+export const LEASE_MS = 10 * 60_000;
+
+/**
+ * Claim a batch in a short transaction and push `scheduled_at` forward (a lease), so the
+ * network sends happen outside any transaction and a crash re-sends at most the rows
+ * claimed but not yet marked (at-least-once), never a whole batch's worth of finished mail.
+ */
+export async function leaseDueOutbox(db: Db, limit: number, now: Date): Promise<DueOutboxItem[]> {
+  return db.transaction(async (tx) => {
+    const items = await claimDueOutbox(tx, limit, now);
+    for (const item of items) {
+      await tx
+        .update(emailOutbox)
+        .set({ scheduledAt: new Date(now.getTime() + LEASE_MS) })
+        .where(eq(emailOutbox.id, item.id));
+    }
+    return items;
+  });
 }

@@ -14,3 +14,10 @@ export async function GET(request: Request) {
     303,
   );
 }
+
+/** RFC 8058 one-click unsubscribe (mail clients POST to the List-Unsubscribe URL). */
+export async function POST(request: Request) {
+  const token = new URL(request.url).searchParams.get("token") ?? "";
+  const ok = await unsubscribeFollow(token, followSecret());
+  return new Response(ok ? "ok" : "invalid", { status: ok ? 200 : 400 });
+}

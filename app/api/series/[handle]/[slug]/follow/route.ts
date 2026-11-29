@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { appOrigin } from "@/src/config/brand";
 import { requestFollow } from "@/src/server/follow-service";
 import { rateLimit } from "@/src/server/rate-limit";
@@ -37,7 +37,10 @@ export async function POST(
     slug,
     email: body.email,
   });
-  if (result.ok) return back("sent");
+  if (result.ok) {
+    after(result.deliver); // reply immediately: same timing for new, pending and confirmed
+    return back("sent");
+  }
   if (result.code === "SERIES_NOT_FOUND") return new Response("Not found", { status: 404 });
   return back("invalid");
 }

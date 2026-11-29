@@ -32,7 +32,10 @@ export const envObject = z.object({
   EMAIL_FROM: optionalString,
 
   INSTAGRAM_OEMBED_TOKEN: optionalString,
-  INTERNAL_CRON_SECRET: optionalString,
+  INTERNAL_CRON_SECRET: z.preprocess(
+    emptyToUndefined,
+    z.string().min(32, "INTERNAL_CRON_SECRET must be at least 32 characters").optional(),
+  ),
 
   S3_ENDPOINT: optionalUrl,
   S3_BUCKET: optionalString,

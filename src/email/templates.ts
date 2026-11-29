@@ -27,7 +27,10 @@ export function confirmFollowEmail(input: {
       `<p>Someone (hopefully you) asked to be emailed when new parts of <strong>${esc(seriesTitle)}</strong> are added.</p><p><a href="${esc(confirmUrl)}">Confirm</a></p><p>If this wasn't you, ignore this email and nothing happens.</p>`,
       unsubscribeUrl,
     ),
-    headers: { "List-Unsubscribe": `<${unsubscribeUrl}>` },
+    headers: {
+      "List-Unsubscribe": `<${unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
   };
 }
 
@@ -51,6 +54,9 @@ export function partAddedEmail(input: {
       `<p><strong>${esc(label)}</strong> was just added to <strong>${esc(seriesTitle)}</strong>.</p><p><a href="${esc(seriesUrl)}">See it</a></p>`,
       unsubscribeUrl,
     ),
-    headers: { "List-Unsubscribe": `<${unsubscribeUrl}>` },
+    headers: {
+      "List-Unsubscribe": `<${unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
   };
 }
