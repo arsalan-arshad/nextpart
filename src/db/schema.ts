@@ -271,3 +271,14 @@ export const verificationRequests = pgTable(
       .where(sql`${t.status} = 'pending'`),
   ],
 );
+
+/**
+ * Admin password changed from the admin panel. Wins over ADMIN_PASSWORD_HASH only while
+ * `envHashAtChange` still equals the env value, so setting a new hash in Railway resets it.
+ */
+export const adminSettings = pgTable("admin_settings", {
+  id: text("id").primaryKey(),
+  passwordHash: text("password_hash").notNull(),
+  envHashAtChange: text("env_hash_at_change").notNull(),
+  updatedAt: updatedAt(),
+});

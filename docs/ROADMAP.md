@@ -89,6 +89,7 @@ Goal: a public landing page, honest legal copy, a real open-source README, and a
 - [x] Thumbnail cache in Cloudflare R2 (no-op until `S3_*` is set), with `pnpm thumbs:cache` for existing rows
 - [x] Cover fallback and validation so a post link can never be saved as a cover image
 - [x] Brand: logo, icons, manifest, dark mode tokens, redesigned landing and series pages
+- [x] Admin accounts list and detail, suspend or verify without a report, change admin password from the panel
 - [ ] Search Console and Bing verification, then submit the sitemap (needs Arsalan)
 - [ ] Admin: bulk actions and search (only if report volume needs it)
 

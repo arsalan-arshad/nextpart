@@ -239,6 +239,12 @@ Anyone can report a series or account from its public page (`/report`). Reports 
 
 Restoring a suspended account un-hides all of its series, including any hidden individually before.
 
+### Accounts and password
+
+`/admin/accounts` lists every account with its email, handle, join date, series, followers and report count. Search by email, handle or name, and filter to suspended or verified accounts. Open an account to see its full data and series. You can suspend it before anyone reports it, hide single series, or add or remove the Verified badge.
+
+`/admin/password` changes the admin password. The new one is stored in the database and replaces `ADMIN_PASSWORD_HASH`; other admin sessions are signed out. If you forget it, run `pnpm admin:hash` and put the new hash in Railway: a changed hash there takes over again.
+
 ### Verification requests
 
 Creators can ask for a Verified badge from their dashboard. Each request shows a code like `nextpart-k3m9qx`. In `/admin/verifications`, open the creator's profile link, check the code is in the bio, then approve or reject.

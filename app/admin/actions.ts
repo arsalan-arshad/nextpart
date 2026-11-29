@@ -8,7 +8,15 @@ import { applyModeration } from "@/src/server/moderation-repository";
 import { resolveVerification } from "@/src/server/verification-repository";
 
 const schema = z.object({
-  action: z.enum(["dismiss", "hide_series", "restore_series", "suspend_user", "restore_user"]),
+  action: z.enum([
+    "dismiss",
+    "hide_series",
+    "restore_series",
+    "suspend_user",
+    "restore_user",
+    "verify_user",
+    "unverify_user",
+  ]),
   reportId: z.uuid().optional(),
   seriesId: z.uuid().optional(),
   userId: z.uuid().optional(),
@@ -20,7 +28,7 @@ export async function moderate(formData: FormData): Promise<void> {
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return;
   await applyModeration(parsed.data);
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
 }
 
 export async function logout(): Promise<void> {
