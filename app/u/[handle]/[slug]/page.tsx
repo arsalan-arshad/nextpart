@@ -123,7 +123,9 @@ export default async function SeriesPage({
       </ol>
 
       <FollowForm handle={data.ownerHandle} slug={data.slug} state={follow} />
-      <SiteCredit />
+      <SiteCredit
+        reportHref={`/report?handle=${encodeURIComponent(data.ownerHandle)}&slug=${encodeURIComponent(data.slug)}`}
+      />
     </main>
   );
 }

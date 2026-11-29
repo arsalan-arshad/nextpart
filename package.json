@@ -16,6 +16,7 @@
     "db:studio": "drizzle-kit studio",
     "test:watch": "vitest",
     "db:seed": "tsx scripts/seed.ts",
+    "admin:hash": "tsx scripts/admin-hash.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

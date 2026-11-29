@@ -39,6 +39,8 @@ export const users = pgTable(
     image: text("image"),
     handle: text("handle"),
     bio: text("bio"),
+    /** Set by an admin: the account and all its series are hidden from the public. */
+    suspendedAt: timestamp("suspended_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -103,6 +105,8 @@ export const series = pgTable(
     isPublished: boolean("is_published").notNull().default(false),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     shortCode: text("short_code").notNull().unique(),
+    /** Set by an admin after a report: hidden everywhere public (404). */
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -208,3 +212,36 @@ export type NewSeries = typeof series.$inferInsert;
 export type Part = typeof parts.$inferSelect;
 export type NewPart = typeof parts.$inferInsert;
 export type Follow = typeof follows.$inferSelect;
+
+/* -------------------------------- moderation -------------------------------- */
+
+/** Public abuse reports. No IP address is stored; the contact email is optional. */
+export const reports = pgTable(
+  "reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** series | profile */
+    targetType: text("target_type").notNull(),
+    seriesId: uuid("series_id").references(() => series.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    /** adult_sexual | illegal_or_harmful | spam_or_scam | other */
+    reason: text("reason").notNull(),
+    note: text("note"),
+    contact: text("contact"),
+    /** open | dismissed | actioned */
+    status: text("status").notNull().default("open"),
+    createdAt: createdAt(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => [index("reports_status_created_idx").on(t.status, t.createdAt.desc())],
+);
+
+/** Append-only record of admin moderation actions. */
+export const moderationLog = pgTable("moderation_log", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  action: text("action").notNull(),
+  reportId: uuid("report_id"),
+  seriesId: uuid("series_id"),
+  userId: uuid("user_id"),
+  createdAt: createdAt(),
+});

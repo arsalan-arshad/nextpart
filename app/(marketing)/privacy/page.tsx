@@ -63,6 +63,13 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h2 className={H2}>If you report a series or account</h2>
+      <p>
+        We store your report (the reason and any note) and the optional email address you give, only
+        to review the report and reply if you asked. We do not store your IP address. Reports are
+        read by the site owner and kept until the review is over.
+      </p>
+
       <h2 className={H2}>Product analytics on this website</h2>
       <p>
         On the landing, sign-in and creator pages (never on public series pages) the site owner may

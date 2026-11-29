@@ -4,6 +4,7 @@ import { HandleForm } from "@/components/dashboard/handle-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { auth } from "@/src/server/auth";
+import { isSuspended } from "@/src/server/moderation-repository";
 import { getUserHandle, listOwnedSeriesWithCounts } from "@/src/server/series-repository";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -12,13 +13,24 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const session = await auth();
   const userId = session!.user.id;
-  const [handle, list] = await Promise.all([
+  const [handle, list, suspended] = await Promise.all([
     getUserHandle(userId),
     listOwnedSeriesWithCounts(userId),
+    isSuspended(userId),
   ]);
 
   return (
     <main className="space-y-8">
+      {suspended && (
+        <p
+          role="alert"
+          className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900"
+        >
+          Your account was suspended after a report, so your series are hidden. Adult or sexual
+          content is not allowed. Contact us through the link in the footer if you think this is a
+          mistake.
+        </p>
+      )}
       {!handle && (
         <Card>
           <CardHeader>

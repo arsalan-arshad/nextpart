@@ -60,6 +60,10 @@ EMAIL_FROM=NextPart <noreply@arsalandev.studio>
 INSTAGRAM_OEMBED_TOKEN=       # optional; leave empty if you do not have a Meta token
 INTERNAL_CRON_SECRET=         # 32+ characters, openssl rand -base64 32 (if outbox cron is enabled)
 
+# Optional admin moderation area (/admin). Both required, otherwise /admin is a 404.
+ADMIN_EMAIL=
+ADMIN_PASSWORD_HASH=         # from `pnpm admin:hash` (run locally; paste only the hash into Railway)
+
 # Optional public values (inlined at build time)
 NEXT_PUBLIC_CONTACT_EMAIL=    # shown on privacy/terms; falls back to GitHub issues when empty
 NEXT_PUBLIC_GITHUB_URL=       # footer link; defaults to https://github.com/arsalan-arshad/nextpart
@@ -193,3 +197,13 @@ Unsubscribe links are signed with `AUTH_SECRET`; **rotating `AUTH_SECRET` invali
 | Object storage | Not used yet (cover upload is not built) | `S3_*` variables stay empty |
 
 No paid SDKs, no paid analytics, no LLM calls, and no video hosting.
+
+## Admin moderation
+
+Anyone can report a series or account from its public page (`/report`). Reports land in `/admin` (sign in with `ADMIN_EMAIL` and the password behind `ADMIN_PASSWORD_HASH`). From there you can dismiss a report, hide a series (it returns 404 and leaves the sitemap), or suspend an account (all its series are hidden and it cannot publish).
+
+1. Locally run `pnpm admin:hash`, type a password of 12+ characters, and copy the printed `scrypt:...` value.
+2. In Railway set `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH`, then redeploy. Changing either value or `AUTH_SECRET` signs the admin out.
+3. Open `/admin/login`. Sign-in is limited to 8 attempts per 15 minutes per address.
+
+Restoring a suspended account un-hides all of its series, including any hidden individually before.
