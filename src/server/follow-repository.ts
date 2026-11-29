@@ -201,6 +201,8 @@ export async function claimDueOutbox(tx: Tx, limit: number, now: Date): Promise<
               title: series.title,
               slug: series.slug,
               published: series.isPublished,
+              hidden: series.hiddenAt,
+              suspended: users.suspendedAt,
               handle: users.handle,
               position: parts.position,
               partTitle: parts.title,
@@ -223,7 +225,13 @@ export async function claimDueOutbox(tx: Tx, limit: number, now: Date): Promise<
       partTitle: info?.partTitle ?? null,
       attempts: row.attempts,
       deliverable: Boolean(
-        info && info.published && info.handle && info.followConfirmed && !info.followUnsub,
+        info &&
+        info.published &&
+        !info.hidden &&
+        !info.suspended &&
+        info.handle &&
+        info.followConfirmed &&
+        !info.followUnsub,
       ),
     });
   }

@@ -50,6 +50,13 @@ export const envObject = z.object({
     z.string().min(32, "INTERNAL_CRON_SECRET must be at least 32 characters").optional(),
   ),
 
+  // Admin moderation area. Both must be set to enable /admin; otherwise it returns 404.
+  ADMIN_EMAIL: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() ? v.trim().toLowerCase() : undefined),
+    z.email().optional(),
+  ),
+  ADMIN_PASSWORD_HASH: optionalString,
+
   S3_ENDPOINT: optionalUrl,
   S3_BUCKET: optionalString,
   S3_ACCESS_KEY_ID: optionalString,

@@ -56,7 +56,9 @@ export default async function LoginPage({
                   <p role="alert" className="text-sm text-red-600">
                     {error === "email"
                       ? "Enter a valid email address."
-                      : "Sign-in failed. Try again."}
+                      : error === "limited"
+                        ? "Too many attempts. Try again in a while."
+                        : "Sign-in failed. Try again."}
                   </p>
                 )}
               </div>
