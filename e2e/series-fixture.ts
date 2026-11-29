@@ -10,6 +10,8 @@ export interface Fixture {
   draftSlug: string;
   shortCode: string;
   draftShortCode: string;
+  seriesId: string;
+  draftPartId: string;
   parts: { id: string; title: string }[];
   cleanup: () => Promise<void>;
 }
@@ -41,7 +43,7 @@ export async function createFixture(): Promise<Fixture> {
   await publishSeries(user.id, pub.id);
 
   const draft = await createSeries(user.id, { title: "E2E Draft", slug: "e2e-draft" });
-  await addPart(user.id, draft.id, {
+  const draftPart = await addPart(user.id, draft.id, {
     url: "https://www.youtube.com/shorts/abcdef09",
     title: "Secret",
   });
@@ -52,6 +54,8 @@ export async function createFixture(): Promise<Fixture> {
     draftSlug: "e2e-draft",
     shortCode: pub.shortCode,
     draftShortCode: draft.shortCode,
+    seriesId: pub.id,
+    draftPartId: draftPart.id,
     parts,
     cleanup: async () => {
       await getDb().delete(users).where(eq(users.id, user.id));

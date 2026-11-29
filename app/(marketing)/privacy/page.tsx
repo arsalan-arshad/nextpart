@@ -28,8 +28,10 @@ export default function PrivacyPage() {
           new parts of that series. Every email has an unsubscribe link.
         </li>
         <li>
-          Page views and part clicks are counted with an anonymous cookie that does not identify a
-          person.
+          Page views and part clicks are counted with an anonymous cookie (a random id that does not
+          identify a person). We keep at most one page view per visitor per series per day, and
+          store the page you came from only as a web address without its query string. Creators see
+          totals only.
         </li>
         <li>
           Where you left off in a series is remembered only in your own browser (local storage). It

@@ -50,7 +50,7 @@ Goal: a published series is viewable at `/@handle/slug`, resumes progress on a d
 - [x] US-10: share dashboard with canonical URL, short URL, QR download, caption snippet, "Next part →" sticker image
 - [x] Open Graph tags on the series page
 - [x] Playwright coverage for public page, 404s, and short-link redirect
-- [x] Tracked part redirect (`/api/r/:partId`): redirects to the real video URL now; click recording is added in M3 (prompt 07)
+- [x] Tracked part redirect (`/api/r/:partId`): redirects to the real video URL now; click recording added in M3 (prompt 07)
 
 ## M3 — Follow, email, analytics
 
@@ -61,7 +61,7 @@ Goal: viewers can follow a series by email (double opt-in, unsubscribe). Creator
 - [ ] US-11: follow form, confirm email, idempotent / non-leaky responses
 - [ ] US-12: new-part emails for confirmed followers only; unsubscribe works; outbox or documented send path
 - [ ] Privacy page updated to match real behaviour
-- [ ] US-13: visitor cookie, daily-deduped page views, tracked part clicks, owner-only analytics UI + funnel math tests
+- [x] US-13: visitor cookie, daily-deduped page views, tracked part clicks, owner-only analytics UI + funnel math tests
 - [ ] Rate limits on follow, track, magic link, oEmbed
 - [ ] Playwright or integration coverage for confirm/unsubscribe (tokens from DB, no real Resend in CI)
 
