@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/src/server/admin-auth";
 import { listPendingVerifications } from "@/src/server/verification-repository";
 import { decideVerification } from "../actions";
+import { AdminNav } from "../admin-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -12,14 +12,7 @@ export default async function VerificationsPage() {
   return (
     <main className="space-y-6">
       <h1 className="text-2xl font-semibold">Verification requests</h1>
-      <nav className="flex gap-4 text-sm">
-        <Link href="/admin" className="underline">
-          Reports
-        </Link>
-        <Link href="/admin/verifications" className="font-semibold">
-          Verification
-        </Link>
-      </nav>
+      <AdminNav current="verification" />
       {rows.length === 0 ? (
         <p className="text-muted-foreground">No pending requests.</p>
       ) : (

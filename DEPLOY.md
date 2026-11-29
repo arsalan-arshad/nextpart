@@ -200,16 +200,6 @@ Unsubscribe links are signed with `AUTH_SECRET`; **rotating `AUTH_SECRET` invali
 
 No paid SDKs, no paid analytics, no LLM calls, and no video hosting.
 
-## Admin moderation
-
-Anyone can report a series or account from its public page (`/report`). Reports land in `/admin` (sign in with `ADMIN_EMAIL` and the password behind `ADMIN_PASSWORD_HASH`). From there you can dismiss a report, hide a series (it returns 404 and leaves the sitemap), or suspend an account (all its series are hidden and it cannot publish).
-
-1. Locally run `pnpm admin:hash`, type a password of 12+ characters, and copy the printed `scrypt:...` value.
-2. In Railway set `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH`, then redeploy. Changing either value or `AUTH_SECRET` signs the admin out.
-3. Open `/admin/login`. Sign-in is limited to 8 attempts per 15 minutes per address.
-
-Restoring a suspended account un-hides all of its series, including any hidden individually before.
-
 ## Thumbnail storage (Cloudflare R2, optional)
 
 Instagram thumbnail links are temporary. With the `S3_*` variables set, a thumbnail is copied into your bucket when a part is saved, and the page uses the permanent link. Without them everything still works and the original link is kept.
@@ -238,6 +228,12 @@ Anyone can report a series or account from its public page (`/report`). Reports 
 3. Open `/admin/login`. Sign-in is limited to 8 attempts per 15 minutes per address.
 
 Restoring a suspended account un-hides all of its series, including any hidden individually before.
+
+### Accounts and password
+
+`/admin/accounts` lists every account with its email, handle, join date, series, followers and report count. Search by email, handle or name, and filter to suspended or verified accounts. Open an account to see its full data and series. You can suspend it before anyone reports it, hide single series, or add or remove the Verified badge.
+
+`/admin/password` changes the admin password. The new one is stored in the database and replaces `ADMIN_PASSWORD_HASH`; other admin sessions are signed out. If you forget it, run `pnpm admin:hash` and put the new hash in Railway: a changed hash there takes over again.
 
 ### Verification requests
 

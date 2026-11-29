@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { REPORT_REASONS } from "@/src/modules/moderation";
 import { requireAdmin } from "@/src/server/admin-auth";
 import { listReports } from "@/src/server/moderation-repository";
-import { logout, moderate } from "./actions";
+import { moderate } from "./actions";
+import { AdminNav } from "./admin-nav";
 
 const reasonLabel = (v: string) => REPORT_REASONS.find((r) => r.value === v)?.label ?? v;
 
@@ -43,25 +44,16 @@ export default async function AdminPage({
 
   return (
     <main className="space-y-6">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Reports</h1>
-        <form action={logout}>
-          <Button type="submit" variant="outline" size="sm">
-            Sign out
-          </Button>
-        </form>
-      </header>
-      <nav className="flex gap-4 text-sm">
+      <h1 className="text-2xl font-semibold">Reports</h1>
+      <AdminNav current="reports" />
+      <div className="flex gap-4 text-sm">
         <Link href="/admin" className={closed ? "underline" : "font-semibold"}>
           Open
         </Link>
         <Link href="/admin?view=closed" className={closed ? "font-semibold" : "underline"}>
           Handled
         </Link>
-        <Link href="/admin/verifications" className="underline">
-          Verification
-        </Link>
-      </nav>
+      </div>
 
       {rows.length === 0 ? (
         <p className="text-muted-foreground">

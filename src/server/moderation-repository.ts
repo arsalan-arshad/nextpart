@@ -131,7 +131,13 @@ export async function listReports(
 }
 
 export type ModerationAction =
-  "dismiss" | "hide_series" | "restore_series" | "suspend_user" | "restore_user";
+  | "dismiss"
+  | "hide_series"
+  | "restore_series"
+  | "suspend_user"
+  | "restore_user"
+  | "verify_user"
+  | "unverify_user";
 
 /**
  * Apply one admin action and log it. Suspending a user hides all of their series; restoring
@@ -153,6 +159,10 @@ export async function applyModeration(
     } else if (input.action === "restore_user" && input.userId) {
       await tx.update(users).set({ suspendedAt: null }).where(eq(users.id, input.userId));
       await tx.update(series).set({ hiddenAt: null }).where(eq(series.userId, input.userId));
+    } else if (input.action === "verify_user" && input.userId) {
+      await tx.update(users).set({ verifiedAt: now }).where(eq(users.id, input.userId));
+    } else if (input.action === "unverify_user" && input.userId) {
+      await tx.update(users).set({ verifiedAt: null }).where(eq(users.id, input.userId));
     }
     if (input.reportId) {
       await tx
