@@ -10,6 +10,7 @@ import { auth } from "@/src/server/auth";
 import * as repo from "@/src/server/series-repository";
 import { rateLimit } from "@/src/server/rate-limit";
 import { cacheThumbnail, isOwnStorageUrl } from "@/src/server/thumb-cache";
+import { releaseImages } from "@/src/server/thumb-cleanup";
 import * as verification from "@/src/server/verification-repository";
 
 export interface FormState {
@@ -107,6 +108,7 @@ export async function updateSeriesAction(_prev: FormState, formData: FormData): 
       // Published slugs are frozen; the form disables the field, so ignore it there.
       slug: current?.publishedAt ? undefined : parsed.data.slug,
     });
+    if (current && current.coverUrl !== parsed.data.coverUrl) await releaseImages([current.coverUrl]);
   } catch (error) {
     return { error: message(error) };
   }
@@ -148,11 +150,15 @@ export async function unpublishAction(formData: FormData): Promise<void> {
 export async function deleteSeriesAction(formData: FormData): Promise<void> {
   const userId = await requireUserId();
   const id = idField.parse(formData.get("id"));
+  let images: Array<string | null> = [];
   try {
+    const owned = await repo.getOwnedSeries(userId, id);
+    if (owned) images = [owned.coverUrl, ...(await repo.listParts(id)).map((p) => p.thumbnailUrl)];
     await repo.deleteSeries(userId, id);
   } catch (error) {
     back(id, message(error));
   }
+  await releaseImages(images);
   redirect("/dashboard");
 }
 
@@ -225,6 +231,7 @@ export async function updatePartAction(_prev: FormState, formData: FormData): Pr
                 : "url",
           }),
     });
+    if (existing && !unchanged) await releaseImages([existing.thumbnailUrl]);
   } catch (error) {
     return { error: message(error) };
   }
@@ -235,11 +242,15 @@ export async function updatePartAction(_prev: FormState, formData: FormData): Pr
 export async function deletePartAction(formData: FormData): Promise<void> {
   const userId = await requireUserId();
   const seriesId = idField.parse(formData.get("seriesId"));
+  let image: string | null = null;
   try {
-    await repo.deletePart(userId, idField.parse(formData.get("partId")));
+    const partId = idField.parse(formData.get("partId"));
+    image = (await repo.listParts(seriesId)).find((p) => p.id === partId)?.thumbnailUrl ?? null;
+    await repo.deletePart(userId, partId);
   } catch (error) {
     back(seriesId, message(error));
   }
+  await releaseImages([image]);
   back(seriesId);
 }
 

@@ -63,6 +63,14 @@ function storage() {
   const endpoint = e.S3_ENDPOINT!.replace(/\/+$/, "");
   return {
     publicUrl: e.S3_PUBLIC_URL!,
+    remove: async (key: string) => {
+      const res = await client.fetch(`${endpoint}/${e.S3_BUCKET}/${key}`, {
+        method: "DELETE",
+        signal: AbortSignal.timeout(8000),
+      });
+      // S3/R2 answer 204 for a delete, and also when the object is already gone.
+      if (!res.ok && res.status !== 404) throw new Error(`storage DELETE failed: ${res.status}`);
+    },
     put: async (key: string, image: FetchedImage) => {
       const res = await client.fetch(`${endpoint}/${e.S3_BUCKET}/${key}`, {
         method: "PUT",
@@ -103,4 +111,28 @@ export async function storeUploadedImage(image: FetchedImage): Promise<string | 
 export function isOwnStorageUrl(url: string | null): boolean {
   const base = getEnv().S3_PUBLIC_URL?.replace(/\/+$/, "");
   return Boolean(url && base && url.startsWith(`${base}/`));
+}
+
+const OWN_KEY = /^thumbs\/[0-9a-f]{40}\.(jpg|png|webp|gif|img)$/;
+
+/** The bucket key behind one of our own image links, or null for anything else. */
+export function ownedKey(url: string | null, publicUrl: string | undefined): string | null {
+  const base = publicUrl?.replace(/\/+$/, "");
+  if (!url || !base || !url.startsWith(`${base}/`)) return null;
+  const key = url.slice(base.length + 1);
+  return OWN_KEY.test(key) ? key : null;
+}
+
+/** Delete one stored image. Returns false when it is not ours, storage is off, or the call fails. */
+export async function deleteStoredImage(url: string | null): Promise<boolean> {
+  const s = storage();
+  const key = ownedKey(url, getEnv().S3_PUBLIC_URL);
+  if (!s || !key) return false;
+  try {
+    await s.remove(key);
+    return true;
+  } catch (error) {
+    console.error("thumbnail delete failed", error);
+    return false;
+  }
 }

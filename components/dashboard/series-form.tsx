@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { suggestSlug } from "@/src/modules/series/slug";
 import { FormMessage } from "./form-message";
+import { ThumbnailUpload } from "./thumbnail-upload";
 
 interface Props {
   series?: {
@@ -31,6 +32,7 @@ export function SeriesForm({ series }: Props) {
   const [title, setTitle] = useState(series?.title ?? "");
   const [slug, setSlug] = useState(series?.slug ?? "");
   const [slugEdited, setSlugEdited] = useState(Boolean(series));
+  const [coverUrl, setCoverUrl] = useState(series?.coverUrl ?? "");
 
   return (
     <form action={action} className="space-y-4">
@@ -87,10 +89,12 @@ export function SeriesForm({ series }: Props) {
           type="url"
           inputMode="url"
           placeholder="https://…"
-          defaultValue={series?.coverUrl ?? ""}
+          value={coverUrl}
+          onChange={(e) => setCoverUrl(e.target.value)}
         />
+        <ThumbnailUpload label="Upload from device" onUploaded={setCoverUrl} />
         <p className="text-xs text-muted-foreground">
-          Leave empty to use the first part&apos;s cover, or paste an image link.
+          Leave empty to use the first part&apos;s cover, or upload an image or paste an image link.
         </p>
       </div>
       <FormMessage error={state.error} ok={state.ok} />
