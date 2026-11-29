@@ -142,4 +142,32 @@ describe.skipIf(!url)("analytics repository (integration)", () => {
     expect(await a.getOwnedSeriesAnalytics(randomUUID(), mine.series.id)).toBeNull();
     expect(await a.getOwnedSeriesAnalytics(mine.user.id, mine.series.id)).not.toBeNull();
   });
+
+  it("breaks down unique visitors by source and place, and keeps a login log", async () => {
+    const a = await import("./analytics-repository");
+    const { recordLogin, listLogins } = await import("./login-log");
+    const { series, user } = await setup(1);
+    const v = [randomUUID(), randomUUID(), randomUUID()];
+    await a.recordPageView({ seriesId: series.id, visitorId: v[0]!, source: "qr", country: "PK", city: "Lahore" });
+    await a.recordPageView({ seriesId: series.id, visitorId: v[1]!, source: "qr", country: "PK", city: "Karachi" });
+    await a.recordPageView({ seriesId: series.id, visitorId: v[2]!, source: "instagram", country: "US", city: null });
+
+    const out = await a.getOwnedSeriesAnalytics(user.id, series.id);
+    const stats = out!.stats;
+    expect(stats.sources.find((r) => r.label === "qr")?.visitors).toBe(2);
+    expect(stats.sources.find((r) => r.label === "instagram")?.visitors).toBe(1);
+    expect(stats.countries[0]).toMatchObject({ label: "PK", visitors: 2 });
+    expect(stats.cities.map((c) => c.label).sort()).toEqual(["Karachi", "Lahore"]);
+    expect(stats.cities.every((c) => c.detail === "PK")).toBe(true);
+
+    const site = await a.getSiteAnalytics();
+    expect(site.uniqueVisitors).toBeGreaterThanOrEqual(3);
+    expect(site.topSeries.some((t) => t.seriesId === series.id && t.visitors === 3)).toBe(true);
+
+    await recordLogin(user.id, new Headers({ "cf-ipcountry": "PK", "cf-ipcity": "Lahore" }));
+    await recordLogin(user.id, new Headers({ "x-forwarded-for": "8.8.8.8" }));
+    const logins = await listLogins(user.id);
+    expect(logins).toHaveLength(2);
+    expect(logins.map((l) => l.country).sort()).toEqual(["PK", "US"]);
+  });
 });

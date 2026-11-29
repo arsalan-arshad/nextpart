@@ -7,6 +7,8 @@ import { requireAdmin } from "@/src/server/admin-auth";
 import { getAccountDetail } from "@/src/server/admin-accounts-repository";
 import { moderate } from "../../actions";
 import { AdminNav } from "../../admin-nav";
+import { countryName } from "@/components/analytics/breakdown-table";
+import { formatPlace } from "@/src/modules/analytics";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +44,7 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
   if (!id.success) notFound();
   const data = await getAccountDetail(id.data);
   if (!data) notFound();
-  const { user, series, reports } = data;
+  const { user, series, reports, logins } = data;
   const reason = (v: string) => REPORT_REASONS.find((r) => r.value === v)?.label ?? v;
 
   return (
@@ -154,6 +156,31 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Recent sign-ins ({logins.length})</h2>
+        {logins.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            None recorded yet. Sign-ins are logged from now on.
+          </p>
+        ) : (
+          <ul className="space-y-1 text-sm">
+            {logins.map((l) => (
+              <li key={l.at.toISOString()}>
+                {day(l.at)} ·{" "}
+                {l.country
+                  ? l.city
+                    ? `${l.city}, ${countryName(l.country)}`
+                    : countryName(l.country)
+                  : formatPlace(null, null)}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-xs text-muted-foreground">
+          Approximate place of each sign-in. Only admins see this; no IP address is stored.
+        </p>
       </section>
 
       <section className="space-y-3">

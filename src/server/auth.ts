@@ -6,6 +6,8 @@ import { getDb } from "@/src/server/db";
 import { getEnv } from "@/src/server/env";
 import { getMailer } from "@/src/server/mailer";
 import { rateLimit } from "@/src/server/rate-limit";
+import { recordLogin } from "@/src/server/login-log";
+import { headers } from "next/headers";
 import { brand } from "@/src/config/brand";
 
 declare module "next-auth" {
@@ -58,6 +60,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
     session: { strategy: "jwt" },
     pages: { signIn: "/login", verifyRequest: "/login?check=1" },
     providers: [magicLinkProvider()],
+    events: {
+      // Admin-only sign-in log: time and approximate place, never the IP address.
+      async signIn({ user }) {
+        if (!user?.id) return;
+        try {
+          await recordLogin(user.id, await headers());
+        } catch (error) {
+          console.error("login log failed", error);
+        }
+      },
+    },
     callbacks: {
       jwt({ token, user }) {
         if (user?.id) token.sub = user.id;

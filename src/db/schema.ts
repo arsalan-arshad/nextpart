@@ -181,6 +181,11 @@ export const analyticsEvents = pgTable(
     eventType: text("event_type").notNull(),
     visitorId: uuid("visitor_id").notNull(),
     referrer: text("referrer"),
+    /** short | qr | instagram | ... | direct (see modules/analytics/source) */
+    source: text("source"),
+    /** Approximate location from the CDN, never an IP address. */
+    country: text("country"),
+    city: text("city"),
     occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -188,6 +193,23 @@ export const analyticsEvents = pgTable(
     index("analytics_series_visitor_idx").on(t.seriesId, t.visitorId, t.eventType, t.occurredAt),
     index("analytics_part_idx").on(t.partId),
   ],
+);
+
+/* -------------------------------- login_events -------------------------------- */
+
+/** Admin-only record of each sign-in: when, and the approximate place (no IP address). */
+export const loginEvents = pgTable(
+  "login_events",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    country: text("country"),
+    city: text("city"),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("login_events_user_time_idx").on(t.userId, t.occurredAt)],
 );
 
 /* ------------------------------- email_outbox ------------------------------- */

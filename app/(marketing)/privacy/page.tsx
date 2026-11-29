@@ -26,9 +26,11 @@ export default function PrivacyPage() {
         </li>
         <li>
           We count at most one page view per visitor per series per day, and each click on a part.
-          For a page view we may keep the web address you came from, without its query string. We do
-          not store IP addresses, email addresses or browser details in our database. (Our hosting
-          provider may keep ordinary server logs, which we do not copy into the app.)
+          For a page view we may keep the site you came from (such as Instagram, or our short link
+          or QR code) and your approximate country and city. The place is worked out from your
+          network address at the moment of the visit, and only the place is kept: we do not store
+          IP addresses, email addresses or browser details in our database. (Our hosting provider
+          may keep ordinary server logs, which we do not copy into the app.)
         </li>
         <li>Creators see totals for their own series only. They do not see who you are.</li>
       </ul>
@@ -54,6 +56,11 @@ export default function PrivacyPage() {
       <ul className="list-disc space-y-2 pl-6">
         <li>You sign in with your email address using a one-time link. There are no passwords.</li>
         <li>
+          When you sign in we keep the time and your approximate country and city (not your IP
+          address). Only the site owner can see this, to spot misuse of accounts. It is deleted with
+          your account.
+        </li>
+        <li>
           We store your email, your handle, and the series and links you add. We only ever store
           links that you paste. We do not scrape Instagram, TikTok or YouTube.
         </li>
@@ -75,6 +82,14 @@ export default function PrivacyPage() {
         On the landing, sign-in and creator pages (never on public series pages) the site owner may
         use PostHog to see how the app is used. It sets no cookies, records no sessions, and
         respects Do Not Track.
+      </p>
+
+      <p className="text-sm text-muted-foreground">
+        Approximate places use IP geolocation data by{" "}
+        <a href="https://db-ip.com" className="underline">
+          DB-IP
+        </a>
+        .
       </p>
 
       <h2 className={H2}>Deletion and questions</h2>

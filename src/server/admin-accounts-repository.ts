@@ -1,5 +1,6 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { reports, series, users } from "@/src/db/schema";
+import { listLogins } from "@/src/server/login-log";
 import { getDb } from "@/src/server/db";
 
 type Db = ReturnType<typeof getDb>;
@@ -79,6 +80,7 @@ export type AccountDetail = {
     followers: number;
   }[];
   reports: { id: string; reason: string; status: string; createdAt: Date }[];
+  logins: { at: Date; country: string | null; city: string | null }[];
 };
 
 export async function getAccountDetail(
@@ -117,5 +119,6 @@ export async function getAccountDetail(
     )
     .orderBy(desc(reports.createdAt))
     .limit(50);
-  return { user, series: list, reports: rep };
+  const logins = await listLogins(id, 20, db);
+  return { user, series: list, reports: rep, logins };
 }

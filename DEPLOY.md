@@ -241,6 +241,14 @@ Restoring a suspended account un-hides all of its series, including any hidden i
 
 Creators can ask for a Verified badge from their dashboard. Each request shows a code like `nextpart-k3m9qx`. In `/admin/verifications`, open the creator's profile link, check the code is in the bio, then approve or reject.
 
+## Visitor analytics and places
+
+- Creators see unique visitors, where they came from (short link, QR code, Instagram, TikTok, YouTube, direct and so on), and top countries and cities on each series' Analytics page. You see site-wide totals at **Admin, then Analytics**, and each account's recent sign-ins (time and approximate place) on its page under **Accounts**.
+- Short links are tagged `?src=short`; the QR code on the Share page is tagged `?src=qr`. QR codes made before this change point at the plain short link and are counted as "Short link".
+- Places come from the request's IP address, looked up in the bundled DB-IP Lite database (`@ip-location-db/dbip-city-mmdb`, about 135 MB in `node_modules`, loaded on first use) and then discarded. Nothing needs configuring. If the site is later put behind Cloudflare, its `cf-ipcountry` and `cf-ipcity` headers are used first.
+- Places are approximate; the city is often wrong. The data attribution to DB-IP is on the Privacy page. Update the package now and then (`pnpm up @ip-location-db/dbip-city-mmdb`) to refresh the data.
+- Views recorded before this change have no source or place.
+
 ## Search engines and AI search
 
 The app already serves `/sitemap.xml` (home, FAQ, how it works, and every visible published series and creator page), `/robots.txt` (search and AI crawlers allowed on public pages; dashboard, API, admin and report pages blocked), `/llms.txt`, page titles, canonical URLs, Open Graph cards and structured data. Nothing can guarantee indexing or ranking, but these are the steps only you can do:

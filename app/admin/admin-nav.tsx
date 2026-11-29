@@ -5,6 +5,7 @@ import { logout } from "./actions";
 const LINKS = [
   { href: "/admin", label: "Reports", key: "reports" },
   { href: "/admin/accounts", label: "Accounts", key: "accounts" },
+  { href: "/admin/analytics", label: "Analytics", key: "analytics" },
   { href: "/admin/verifications", label: "Verification", key: "verification" },
   { href: "/admin/password", label: "Password", key: "password" },
 ] as const;

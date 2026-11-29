@@ -163,11 +163,17 @@ Unique `(series_id, email)`. Pending rows may be overwritten / re-tokened on a n
 | `event_type` | text not null | `page_view` \| `part_click` |
 | `visitor_id` | uuid not null | From first-party cookie, not PII |
 | `referrer` | text | Optional, truncated (e.g. 200 chars), no query string |
+| `source` | text | Where the visit came from: `short`, `qr` (our own `?src=` markers) or a site label such as `instagram`, `tiktok`, `direct` |
+| `country`, `city` | text | Approximate place, looked up from the request IP and then discarded (bundled DB-IP Lite data; Cloudflare headers are used first when present). Page views only |
 | `occurred_at` | timestamptz not null default now() | |
 
 Indexes: `(series_id, event_type, occurred_at)`, `(series_id, visitor_id, event_type, occurred_at)` for daily page-view dedupe, `(part_id)` .
 
 Do **not** add `ip`, `email`, or raw `user_agent` columns.
+
+### `login_events`
+
+Admin-only sign-in log: `user_id` (cascade), `country`, `city`, `occurred_at`. Written from the Auth.js `signIn` event; no IP address.
 
 ### `email_outbox` (keep mail reliable without a worker queue)
 

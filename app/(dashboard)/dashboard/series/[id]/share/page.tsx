@@ -22,7 +22,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   const handle = await getUserHandle(userId);
 
   const short = shortUrl(series.shortCode);
-  const qr = await buildQr(short);
+  const qr = await buildQr(`${short}?src=qr`);
 
   return (
     <main className="space-y-8">

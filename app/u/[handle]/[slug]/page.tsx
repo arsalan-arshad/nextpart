@@ -8,12 +8,14 @@ import { ContinueBanner, WatchLink } from "@/components/series/progress";
 import { FollowForm } from "@/components/series/follow-form";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { SiteCredit } from "@/components/series/site-credit";
-import { appOrigin, profileUrl, seriesUrl } from "@/src/config/brand";
+import { appOrigin, profileUrl, seriesUrl, shortOrigin } from "@/src/config/brand";
 import { JsonLd } from "@/src/lib/jsonld";
 import { ogImage } from "@/src/lib/og-meta";
 import { pickCover } from "@/src/modules/series/cover";
 import { parseVisitorId, VISITOR_COOKIE } from "@/src/lib/visitor";
+import { classifySource } from "@/src/modules/analytics";
 import { recordPageView } from "@/src/server/analytics-repository";
+import { geoFromHeaders } from "@/src/server/geoip";
 import { getPublishedSeries } from "@/src/server/series-repository";
 
 // Drafts and unknown slugs are a plain 404 (no "this is a draft" leak).
@@ -55,19 +57,26 @@ export default async function SeriesPage({
   searchParams,
 }: {
   params: Params;
-  searchParams: Promise<{ follow?: string }>;
+  searchParams: Promise<{ follow?: string; src?: string }>;
 }) {
   const data = await load(params);
-  const { follow } = await searchParams;
+  const { follow, src } = await searchParams;
   if (!data) notFound();
 
   // One page_view per visitor per UTC day; runs after the response and can never break it.
   const visitorId = parseVisitorId((await cookies()).get(VISITOR_COOKIE)?.value);
-  const referrer = (await headers()).get("referer");
+  const requestHeaders = await headers();
+  const referrer = requestHeaders.get("referer");
   if (visitorId) {
     after(async () => {
       try {
-        await recordPageView({ seriesId: data.id, visitorId, referrer });
+        const source = classifySource({
+          src,
+          referrer,
+          ownHosts: [new URL(appOrigin()).hostname, new URL(shortOrigin()).hostname],
+        });
+        const geo = await geoFromHeaders(requestHeaders);
+        await recordPageView({ seriesId: data.id, visitorId, referrer, source, ...geo });
       } catch (error) {
         console.error("analytics: page_view failed", error);
       }
