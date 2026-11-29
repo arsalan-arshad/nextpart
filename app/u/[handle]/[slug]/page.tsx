@@ -8,6 +8,7 @@ import { ContinueBanner, WatchLink } from "@/components/series/progress";
 import { FollowForm } from "@/components/series/follow-form";
 import { SiteCredit } from "@/components/series/site-credit";
 import { seriesUrl } from "@/src/config/brand";
+import { ogImage } from "@/src/lib/og-meta";
 import { pickCover } from "@/src/modules/series/cover";
 import { parseVisitorId, VISITOR_COOKIE } from "@/src/lib/visitor";
 import { recordPageView } from "@/src/server/analytics-repository";
@@ -35,18 +36,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const url = seriesUrl(data.ownerHandle, data.slug);
   const image = pickCover(data.coverUrl, data.parts.find((p) => p.thumbnailUrl)?.thumbnailUrl);
   const description = data.description ?? `${data.parts.length} parts, in order.`;
+  const image = ogImage(
+    `/og/series/${encodeURIComponent(data.ownerHandle)}/${encodeURIComponent(data.slug)}?v=${data.parts.length}-${data.updatedAt.getTime()}`,
+    `${data.title}, a series by @${data.ownerHandle}`,
+  );
   return {
     title: data.title,
     description,
     alternates: { canonical: url },
-    openGraph: {
-      type: "website",
-      url,
-      title: data.title,
-      description,
-      ...(image ? { images: [image] } : {}),
-    },
-    twitter: { card: image ? "summary_large_image" : "summary", title: data.title, description },
+    openGraph: { type: "website", url, title: data.title, description, images: [image] },
+    twitter: { card: "summary_large_image", title: data.title, description, images: [image.url] },
   };
 }
 

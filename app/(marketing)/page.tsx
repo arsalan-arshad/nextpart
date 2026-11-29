@@ -2,13 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { brand, githubUrl } from "@/src/config/brand";
+import { ogImage } from "@/src/lib/og-meta";
 import { auth } from "@/src/server/auth";
 
 export const metadata: Metadata = {
   title: { absolute: `${brand.name}: ${brand.tagline}` },
   description: brand.description,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", title: brand.name, description: brand.description },
+  openGraph: {
+    type: "website",
+    title: brand.name,
+    description: brand.description,
+    images: [ogImage("/og/default", `${brand.name}: ${brand.tagline}`)],
+  },
 };
 
 export const dynamic = "force-dynamic";
