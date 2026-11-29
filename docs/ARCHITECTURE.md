@@ -73,8 +73,7 @@ Prefer server actions for dashboard mutations (CSRF-protected, Auth.js session).
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | `GET/POST` | `/api/auth/[...nextauth]` | public | Auth.js |
-| `POST` | `/api/t` | visitor cookie | Track `page_view` or `part_click` (see §5) |
-| `GET` | `/api/r/:partId` | visitor cookie | Optional **tracked redirect** to the part URL (preferred click model) |
+| `GET` | `/api/r/:partId` | visitor cookie | **Tracked redirect** to the part URL; records `part_click` for published series. There is no `/api/t`: page views are recorded server-side when the page renders, clicks by this redirect |
 | `POST` | `/api/series/:handle/:slug/follow` | public + rate limit | Start follow (double opt-in) |
 | `GET` | `/api/follow/confirm?token=` | token | Confirm follow, then redirect to a status page |
 | `GET` | `/api/follow/unsubscribe?token=` | token | Unsubscribe, then redirect |
@@ -208,12 +207,12 @@ Reject everything else (`other` is not user-selectable in the MVP). Strip tracki
 
 **Visitor cookie:** `proxy.ts` sets a first-party `np_vid` cookie (UUID, `HttpOnly`, `Secure`, `SameSite=Lax`, 1-year, path `/`) if absent. This is not an account. It is not used to target ads.
 
-**Page view:** the public series page (server) inserts at most one `page_view` per `(series_id, visitor_id, UTC date)`. Refreshing the same day does not add a row (or adds no extra count — implement as "insert if not exists that day").
+**Page view:** the public series page (server) inserts at most one `page_view` per `(series_id, visitor_id, UTC date)`. Refreshing the same day does not add a row (or adds no extra count — implement as "insert if not exists that day"). Implemented as one `INSERT … SELECT … WHERE NOT EXISTS` statement under a per-(series, visitor) advisory lock, so concurrent loads cannot double count. It runs after the response (`after()`), and a failure is logged, never shown. `referrer` is stored as origin + path only.
 
 **Part click (pick this and stick to it):** the watch button points at `GET /api/r/:partId`, which:
 
 1. Checks the part exists and its series is published.
-2. Inserts a `part_click` event (no daily dedupe — two clicks can count twice; also compute unique visitors in the funnel query).
+2. Inserts a `part_click` event (no daily dedupe — two clicks can count twice; also compute unique visitors in the funnel query). A recording failure or rate-limit hit is logged and the viewer is redirected anyway. Recording is limited per `np_vid` plus one coarse process-wide bucket (no IP addresses are used or stored).
 3. 302s to the official `parts.url`.
 
 Do not rely only on a client beacon; in-app browsers kill them. A non-JS fallback still works with this redirect.
