@@ -8,9 +8,10 @@ Creators post Part 1, Part 2, Part 3. Viewers should not have to hunt the grid f
 
 Hosted: [nextpart.arsalandev.studio](https://nextpart.arsalandev.studio) (short links on `np.arsalandev.studio`).
 
-<!-- SCREENSHOTS (placeholder, not captured yet): add docs/media/landing.png (landing page, 390px wide)
-     and docs/media/series.png (a public series page with "Continue from part N", 390px wide), then
-     replace this comment with: ![Series page](docs/media/series.png) -->
+<p>
+  <img src="docs/media/landing-mobile.png" alt="NextPart landing page on a phone" width="230">
+  <img src="docs/media/series-mobile.png" alt="A public series page with parts in order" width="230">
+</p>
 
 > Not affiliated with Instagram, Meta, TikTok or YouTube. Instagram's native "Series" has only been reported as a limited test, and "Link a Reel" was removed on 28 October 2026. NextPart is a companion page for everyone else, and for series that span platforms.
 

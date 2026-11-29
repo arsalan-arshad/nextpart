@@ -1,8 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { appOrigin, brand } from "@/src/config/brand";
 import { ogImage } from "@/src/lib/og-meta";
 import { PostHogProvider } from "@/components/posthog-provider";
+import "@fontsource-variable/bricolage-grotesque";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f6fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0f1f" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(appOrigin()),

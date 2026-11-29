@@ -124,12 +124,17 @@ export default async function SeriesPage({
       <JsonLd data={jsonLd} />
       <header className="space-y-3">
         {cover && <Cover src={cover} label="" className="aspect-video w-full" />}
-        <p className="text-sm text-muted-foreground">
-          <a href={`/@${data.ownerHandle}`} className="underline">
+        <p className="text-sm">
+          <a
+            href={`/@${data.ownerHandle}`}
+            className="inline-block rounded-full border border-border bg-card px-3 py-1 font-medium hover:bg-muted"
+          >
             @{data.ownerHandle}
           </a>
         </p>
-        <h1 className="text-3xl font-semibold leading-tight">{data.title}</h1>
+        <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">
+          {data.title}
+        </h1>
         {data.description && (
           <p className="whitespace-pre-line text-muted-foreground">{data.description}</p>
         )}
@@ -145,7 +150,7 @@ export default async function SeriesPage({
           <li
             key={part.id}
             id={`part-${part.position}`}
-            className="flex scroll-mt-4 gap-3 rounded-lg border border-border p-3 target:ring-2 target:ring-primary"
+            className="flex scroll-mt-4 gap-3 rounded-2xl border border-border bg-card p-3 target:ring-2 target:ring-primary"
           >
             <Cover
               src={part.thumbnailUrl}
@@ -157,7 +162,7 @@ export default async function SeriesPage({
                 <p className="text-xs text-muted-foreground">
                   Part {part.position} · {PLATFORM_LABEL[part.platform] ?? part.platform}
                 </p>
-                <h2 className="font-medium leading-snug">
+                <h2 className="font-display text-lg font-bold leading-snug">
                   {part.title ?? `Part ${part.position}`}
                 </h2>
               </div>
