@@ -4,6 +4,7 @@ import { cache } from "react";
 import { Cover } from "@/components/series/cover";
 import { SiteCredit } from "@/components/series/site-credit";
 import { appOrigin, profileUrl } from "@/src/config/brand";
+import { JsonLd } from "@/src/lib/jsonld";
 import { ogImage } from "@/src/lib/og-meta";
 import { getPublicProfile } from "@/src/server/series-repository";
 
@@ -20,6 +21,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const data = await load(params);
   if (!data) return { title: "Not found", robots: { index: false } };
   return {
+    // A creator page with nothing published is thin content: keep it out of search results.
+    ...(data.series.length === 0 ? { robots: { index: false, follow: true } } : {}),
     title: `@${data.handle}`,
     description: `Series by @${data.handle}.`,
     alternates: { canonical: profileUrl(data.handle) },
@@ -45,6 +48,14 @@ export default async function ProfilePage({ params }: { params: Params }) {
 
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:px-6">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ProfilePage",
+          url: profileUrl(data.handle),
+          mainEntity: { "@type": "Person", name: `@${data.handle}`, url: profileUrl(data.handle) },
+        }}
+      />
       <h1 className="text-3xl font-semibold">@{data.handle}</h1>
       {data.bio && <p className="mt-2 text-muted-foreground">{data.bio}</p>}
 

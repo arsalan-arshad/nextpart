@@ -6,6 +6,12 @@ export function SiteFooter() {
   return (
     <footer className="mt-16 border-t border-border pt-6 text-sm text-muted-foreground">
       <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+        <Link href="/how-it-works" className={link}>
+          How it works
+        </Link>
+        <Link href="/faq" className={link}>
+          FAQ
+        </Link>
         <Link href="/privacy" className={link}>
           Privacy
         </Link>

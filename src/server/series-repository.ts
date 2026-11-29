@@ -524,3 +524,28 @@ export async function getPartRedirect(partId: string, db: Db = getDb()) {
     .limit(1);
   return row ?? null;
 }
+
+/** Public URLs for the sitemap: visible series and handles that have at least one. */
+export async function listSitemapEntries(limit = 5000, db: Db = getDb()) {
+  const rows = await db
+    .select({
+      handle: users.handle,
+      slug: series.slug,
+      updatedAt: series.updatedAt,
+    })
+    .from(series)
+    .innerJoin(users, eq(users.id, series.userId))
+    .where(
+      and(
+        eq(series.isPublished, true),
+        isNull(series.hiddenAt),
+        isNull(users.suspendedAt),
+        ne(users.handle, ""),
+      ),
+    )
+    .orderBy(sql`${series.updatedAt} desc`)
+    .limit(limit);
+  return rows.flatMap((r) =>
+    r.handle ? [{ handle: r.handle, slug: r.slug, updatedAt: r.updatedAt }] : [],
+  );
+}
