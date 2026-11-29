@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   deletePartAction,
   movePartAction,
@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormMessage } from "./form-message";
+import { ThumbnailUpload } from "./thumbnail-upload";
 
 export interface PartRowData {
   id: string;
@@ -41,6 +42,9 @@ export function PartRow({
   isLast: boolean;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updatePartAction, {});
+  const [thumb, setThumb] = useState(part.thumbnailUrl ?? "");
+  const [uploaded, setUploaded] = useState(false);
+  const canUpload = part.platform === "instagram" || !thumb;
   return (
     <li className="space-y-3 rounded-lg border border-border p-3">
       <div className="flex items-center justify-between gap-2">
@@ -92,6 +96,7 @@ export function PartRow({
       <form action={action} className="space-y-2">
         <input type="hidden" name="seriesId" value={seriesId} />
         <input type="hidden" name="partId" value={part.id} />
+        <input type="hidden" name="thumbnailSource" value={uploaded ? "upload" : "url"} />
         <Input
           name="title"
           defaultValue={part.title ?? ""}
@@ -103,13 +108,33 @@ export function PartRow({
           name="thumbnailUrl"
           type="url"
           inputMode="url"
-          defaultValue={part.thumbnailUrl ?? ""}
+          value={thumb}
+          onChange={(e) => {
+            setThumb(e.target.value);
+            setUploaded(false);
+          }}
           placeholder="Cover image link (optional)"
           aria-label="Cover image link"
         />
+        {thumb && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={thumb} alt="" className="h-16 w-12 rounded object-cover" />
+        )}
         <p className="text-xs text-muted-foreground">
-          Cover: {SOURCE_LABEL[part.thumbnailSource] ?? "no cover"}
+          Cover:{" "}
+          {uploaded
+            ? "uploaded (save to keep it)"
+            : (SOURCE_LABEL[part.thumbnailSource] ?? "no cover")}
         </p>
+        {canUpload && (
+          <ThumbnailUpload
+            label={thumb ? "Replace cover image" : "Upload cover image"}
+            onUploaded={(u) => {
+              setThumb(u);
+              setUploaded(true);
+            }}
+          />
+        )}
         <FormMessage error={state.error} ok={state.ok} />
         <div className="flex gap-2">
           <Button type="submit" size="sm" disabled={pending}>

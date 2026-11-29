@@ -19,7 +19,7 @@ Hosted: [nextpart.arsalandev.studio](https://nextpart.arsalandev.studio) (short 
 
 - It **is** a page that lists links **you paste**, in order, with a title and cover for each.
 - It **is not** a scraper, a video host or an importer. It never reads someone else's profile, and it never stores video. If oEmbed or Open Graph cannot fetch a title and cover, you type them in.
-- Instagram previews need a Meta developer token (`INSTAGRAM_OEMBED_TOKEN`); without it you enter the title and cover yourself. TikTok and YouTube work without one.
+- Instagram shares no title or image, so for Instagram parts you type the title and upload a cover image (needs the `S3_*` storage variables). TikTok and YouTube previews come automatically.
 
 ## Features
 

@@ -10,6 +10,10 @@ const EXT: Record<string, string> = {
   "image/gif": "gif",
 };
 
+export function thumbKey(image: FetchedImage): string {
+  return `thumbs/${createHash("sha256").update(image.bytes).digest("hex").slice(0, 40)}.${EXT[image.type] ?? "img"}`;
+}
+
 export type ThumbCacheDeps = {
   publicUrl: string;
   put: (key: string, image: FetchedImage) => Promise<void>;
@@ -29,7 +33,7 @@ export function createThumbCache(deps: ThumbCacheDeps) {
     try {
       const image = await fetcher(url);
       if (!image) return url;
-      const key = `thumbs/${createHash("sha256").update(image.bytes).digest("hex").slice(0, 40)}.${EXT[image.type] ?? "img"}`;
+      const key = thumbKey(image);
       await deps.put(key, image);
       return `${base}/${key}`;
     } catch (error) {
@@ -47,9 +51,8 @@ export function storageConfigured(): boolean {
   );
 }
 
-/** Returns the URL unchanged when storage is not configured. */
-export async function cacheThumbnail(url: string | null): Promise<string | null> {
-  if (!url || !storageConfigured()) return url;
+function storage() {
+  if (!storageConfigured()) return null;
   const e = getEnv();
   const client = new AwsClient({
     accessKeyId: e.S3_ACCESS_KEY_ID!,
@@ -58,9 +61,9 @@ export async function cacheThumbnail(url: string | null): Promise<string | null>
     region: e.S3_REGION,
   });
   const endpoint = e.S3_ENDPOINT!.replace(/\/+$/, "");
-  return createThumbCache({
+  return {
     publicUrl: e.S3_PUBLIC_URL!,
-    put: async (key, image) => {
+    put: async (key: string, image: FetchedImage) => {
       const res = await client.fetch(`${endpoint}/${e.S3_BUCKET}/${key}`, {
         method: "PUT",
         body: new Uint8Array(image.bytes),
@@ -72,5 +75,32 @@ export async function cacheThumbnail(url: string | null): Promise<string | null>
       });
       if (!res.ok) throw new Error(`storage PUT failed: ${res.status}`);
     },
-  })(url);
+  };
+}
+
+/** Returns the URL unchanged when storage is not configured. */
+export async function cacheThumbnail(url: string | null): Promise<string | null> {
+  const s = url ? storage() : null;
+  if (!url || !s) return url;
+  return createThumbCache(s)(url);
+}
+
+/** Store an image we already hold (a creator upload). Returns null when storage is off or fails. */
+export async function storeUploadedImage(image: FetchedImage): Promise<string | null> {
+  const s = storage();
+  if (!s) return null;
+  try {
+    const key = thumbKey(image);
+    await s.put(key, image);
+    return `${s.publicUrl.replace(/\/+$/, "")}/${key}`;
+  } catch (error) {
+    console.error("thumbnail upload failed", error);
+    return null;
+  }
+}
+
+/** True when the link points into our own bucket (so an "uploaded" source claim is believable). */
+export function isOwnStorageUrl(url: string | null): boolean {
+  const base = getEnv().S3_PUBLIC_URL?.replace(/\/+$/, "");
+  return Boolean(url && base && url.startsWith(`${base}/`));
 }

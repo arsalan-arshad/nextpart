@@ -44,3 +44,13 @@ describe("thumbnail cache", () => {
     expect(put).not.toHaveBeenCalled();
   });
 });
+
+describe("thumbKey", () => {
+  it("is content-addressed and keeps the extension", async () => {
+    const { thumbKey } = await import("./thumb-cache");
+    const a = thumbKey({ bytes: Buffer.from("same"), type: "image/webp" });
+    expect(a).toBe(thumbKey({ bytes: Buffer.from("same"), type: "image/webp" }));
+    expect(a).toMatch(/^thumbs\/[0-9a-f]{40}\.webp$/);
+    expect(a).not.toBe(thumbKey({ bytes: Buffer.from("other"), type: "image/webp" }));
+  });
+});

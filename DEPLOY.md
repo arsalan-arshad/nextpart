@@ -195,7 +195,7 @@ Unsubscribe links are signed with `AUTH_SECRET`; **rotating `AUTH_SECRET` invali
 | Railway Hobby | Web service, Postgres, Cron (outbox) | Small monthly credit; upgrade only if quotas are hit |
 | Resend (free) | Sign-in, follow confirmation and new-part mail | Daily cap on the free tier; stop fan-out near the cap rather than upgrading silently |
 | PostHog Cloud (free, optional) | Product analytics on landing, sign-in and creator pages | Off unless `NEXT_PUBLIC_POSTHOG_KEY` is set |
-| Meta oEmbed (optional) | Instagram titles and covers | Needs `INSTAGRAM_OEMBED_TOKEN`; otherwise creators type them in |
+| Meta oEmbed (optional) | Instagram titles and covers | Not needed: Meta no longer returns a title or image, so Instagram covers are uploaded by the creator |
 | Cloudflare R2 (optional) | Copies part thumbnails so Instagram CDN links cannot expire | Free tier (10 GB, no egress fees); leave `S3_*` empty to skip |
 
 No paid SDKs, no paid analytics, no LLM calls, and no video hosting.
@@ -224,6 +224,8 @@ Instagram thumbnail links are temporary. With the `S3_*` variables set, a thumbn
    - `S3_PUBLIC_URL=https://media.arsalandev.studio` (no trailing slash)
    - `S3_REGION=auto`
 5. Redeploy. To move thumbnails that already exist, run `pnpm thumbs:cache` once with the same variables in your local `.env.local`.
+
+Creators can also upload a cover for a part (the dashboard shows the button for Instagram parts, and for any part whose preview failed). Uploads are checked by content (JPEG, PNG or WebP, up to 2 MB), re-encoded to WebP (this removes location and camera data) and limited to 30 per creator per hour. They need the same `S3_*` variables; without them the button reports that uploads are not set up.
 
 Only https image links on public addresses are copied (no redirects, 2.5 MB cap, JPEG/PNG/WebP/GIF). Files are stored by content hash, so duplicates cost nothing.
 

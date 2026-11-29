@@ -9,7 +9,7 @@ import { looksLikeImageUrl, SeriesError, suggestSlug } from "@/src/modules/serie
 import { auth } from "@/src/server/auth";
 import * as repo from "@/src/server/series-repository";
 import { rateLimit } from "@/src/server/rate-limit";
-import { cacheThumbnail } from "@/src/server/thumb-cache";
+import { cacheThumbnail, isOwnStorageUrl } from "@/src/server/thumb-cache";
 import * as verification from "@/src/server/verification-repository";
 
 export interface FormState {
@@ -163,7 +163,7 @@ const partFields = z.object({
   url: text(2000).min(1, "Paste a video link."),
   title: text(200),
   thumbnailUrl: optionalHttpsUrl,
-  thumbnailSource: z.enum(["oembed", "og", "url", "none"]).catch("none"),
+  thumbnailSource: z.enum(["oembed", "og", "url", "upload", "none"]).catch("none"),
 });
 
 export async function addPartAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -180,9 +180,11 @@ export async function addPartAction(_prev: FormState, formData: FormData): Promi
       thumbnailUrl,
       // A cover is "fetched" only if the preview supplied it; a hand-pasted one is "url".
       thumbnailSource: thumbnailUrl
-        ? d.thumbnailSource === "none"
+        ? d.thumbnailSource === "upload" && !isOwnStorageUrl(thumbnailUrl)
           ? "url"
-          : d.thumbnailSource
+          : d.thumbnailSource === "none"
+            ? "url"
+            : d.thumbnailSource
         : "none",
     });
   } catch (error) {
@@ -197,6 +199,7 @@ const partEdit = z.object({
   partId: z.uuid(),
   title: text(200).min(1, "A part needs a title."),
   thumbnailUrl: optionalHttpsUrl,
+  thumbnailSource: z.enum(["upload", "url"]).catch("url"),
 });
 
 export async function updatePartAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -212,7 +215,15 @@ export async function updatePartAction(_prev: FormState, formData: FormData): Pr
     await repo.updatePart(userId, d.partId, {
       title: d.title,
       thumbnailUrl,
-      ...(unchanged ? {} : { thumbnailSource: d.thumbnailUrl ? "url" : "none" }),
+      ...(unchanged
+        ? {}
+        : {
+            thumbnailSource: !d.thumbnailUrl
+              ? "none"
+              : d.thumbnailSource === "upload" && isOwnStorageUrl(d.thumbnailUrl)
+                ? "upload"
+                : "url",
+          }),
     });
   } catch (error) {
     return { error: message(error) };

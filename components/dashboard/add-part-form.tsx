@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormMessage } from "./form-message";
+import { ThumbnailUpload } from "./thumbnail-upload";
 
 type Preview =
   { kind: "idle" } | { kind: "loading" } | { kind: "fetched" } | { kind: "manual"; reason: string };
@@ -15,6 +16,7 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
   const [title, setTitle] = useState("");
   const [thumb, setThumb] = useState("");
   const [fetchedThumb, setFetchedThumb] = useState(false);
+  const [uploaded, setUploaded] = useState(false);
   const [preview, setPreview] = useState<Preview>({ kind: "idle" });
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, formData) => {
     const result = await addPartAction(prev, formData);
@@ -23,10 +25,14 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
       setTitle("");
       setThumb("");
       setFetchedThumb(false);
+      setUploaded(false);
       setPreview({ kind: "idle" });
     }
     return result;
   }, {});
+
+  const isInstagram = /^https?:\/\/(www\.|m\.)?instagram\.com\//i.test(url.trim());
+  const canUpload = isInstagram || preview.kind === "manual";
 
   async function fetchPreview() {
     setPreview({ kind: "loading" });
@@ -64,7 +70,11 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
   return (
     <form action={action} className="space-y-3 rounded-lg border border-border p-4">
       <input type="hidden" name="seriesId" value={seriesId} />
-      <input type="hidden" name="thumbnailSource" value={fetchedThumb ? "oembed" : "none"} />
+      <input
+        type="hidden"
+        name="thumbnailSource"
+        value={uploaded ? "upload" : fetchedThumb ? "oembed" : "none"}
+      />
       <h3 className="font-medium">Add a part</h3>
       <div className="space-y-2">
         <Label htmlFor="part-url">Video link (Instagram, TikTok or YouTube)</Label>
@@ -82,7 +92,7 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
           <Button
             type="button"
             variant="outline"
-            disabled={!url || preview.kind === "loading"}
+            disabled={!url || isInstagram || preview.kind === "loading"}
             onClick={fetchPreview}
           >
             {preview.kind === "loading" ? "Fetching…" : "Preview"}
@@ -93,7 +103,12 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
             Preview fetched. You can still edit the title and cover.
           </p>
         )}
-        {preview.kind === "manual" && (
+        {isInstagram && (
+          <p className="text-sm text-muted-foreground">
+            Instagram doesn&apos;t share a title or image. Type the title and upload a cover below.
+          </p>
+        )}
+        {preview.kind === "manual" && !isInstagram && (
           <p className="text-sm text-amber-700">
             {preview.reason} Enter the title by hand below; the cover is optional.
           </p>
@@ -121,13 +136,31 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
           onChange={(e) => {
             setThumb(e.target.value);
             setFetchedThumb(false);
+            setUploaded(false);
           }}
           placeholder="https://…"
         />
         {thumb && (
-          <p className="text-xs text-muted-foreground">
-            {fetchedThumb ? "Source: fetched preview" : "Source: entered by hand"}
-          </p>
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={thumb} alt="" className="h-16 w-12 rounded object-cover" />
+            <p className="text-xs text-muted-foreground">
+              {uploaded
+                ? "Source: uploaded"
+                : fetchedThumb
+                  ? "Source: fetched preview"
+                  : "Source: entered by hand"}
+            </p>
+          </div>
+        )}
+        {canUpload && (
+          <ThumbnailUpload
+            onUploaded={(u) => {
+              setThumb(u);
+              setUploaded(true);
+              setFetchedThumb(false);
+            }}
+          />
         )}
       </div>
       <FormMessage error={state.error} ok={state.ok} okText="Part added." />
