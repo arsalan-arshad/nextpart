@@ -6,6 +6,7 @@ import { AddPartForm } from "@/components/dashboard/add-part-form";
 import { PartRow } from "@/components/dashboard/part-row";
 import { SeriesForm } from "@/components/dashboard/series-form";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmit } from "@/components/dashboard/confirm-submit";
 import { seriesUrl, shortUrl } from "@/src/config/brand";
 import { auth } from "@/src/server/auth";
 import { countConfirmedFollowers } from "@/src/server/follow-repository";
@@ -141,14 +142,19 @@ export default async function EditSeriesPage({
           )}
           <form action={deleteSeriesAction}>
             <input type="hidden" name="id" value={series.id} />
-            <Button type="submit" variant="ghost" className="text-red-600">
+            <ConfirmSubmit
+              variant="ghost"
+              className="text-red-600"
+              message={`Delete “${series.title}” and all its parts? Its links stop working. This can't be undone.`}
+            >
               Delete series
-            </Button>
+            </ConfirmSubmit>
           </form>
         </div>
         <p className="text-xs text-muted-foreground">
-          Publishing needs a handle, a slug and at least one part. The public page itself arrives in
-          a later update.
+          {series.publishedAt
+            ? "This series is published. Changes to parts and details go live as soon as you save."
+            : "Publishing needs a handle, a slug and at least one part."}
         </p>
       </section>
     </main>

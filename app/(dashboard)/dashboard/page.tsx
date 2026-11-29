@@ -13,7 +13,12 @@ import { getUserHandle, listOwnedSeriesWithCounts } from "@/src/server/series-re
 export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ handle?: string }>;
+}) {
+  const { handle: handleNotice } = await searchParams;
   const session = await auth();
   const userId = session!.user.id;
   const [handle, list, suspended, verify] = await Promise.all([
@@ -25,6 +30,14 @@ export default async function DashboardPage() {
 
   return (
     <main className="space-y-8">
+      {handleNotice === "claimed" && handle && (
+        <p
+          role="status"
+          className="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-900"
+        >
+          Handle saved. Your public links will start with @{handle}.
+        </p>
+      )}
       {suspended && (
         <p
           role="alert"

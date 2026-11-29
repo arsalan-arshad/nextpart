@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { brand } from "@/src/config/brand";
@@ -10,7 +11,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   async function logout() {
     "use server";
-    await signOut({ redirectTo: "/" });
+    await signOut({ redirect: false });
+    // Drop cached pages that were rendered while signed in, then leave.
+    revalidatePath("/", "layout");
+    redirect("/login");
   }
 
   return (

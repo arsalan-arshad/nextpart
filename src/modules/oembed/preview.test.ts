@@ -46,10 +46,11 @@ describe("fetchPreview", () => {
   });
 
   it("soft-fails on HTTP errors, bad JSON shape and network errors", async () => {
-    const base = ["youtube", "https://www.youtube.com/shorts/abcdef01"] as const;
+    const base = ["tiktok", "https://www.tiktok.com/@a/video/123"] as const;
     expect(await fetchPreview(...base, { fetch: () => json({}, 404) })).toEqual({
       status: "unavailable",
       reason: "failed",
+      httpStatus: 404,
     });
     expect(await fetchPreview(...base, { fetch: () => json({ nothing: 1 }) })).toEqual({
       status: "unavailable",
@@ -65,16 +66,50 @@ describe("fetchPreview", () => {
 
   it("reports timeouts", async () => {
     const err = Object.assign(new Error("t"), { name: "TimeoutError" });
-    const r = await fetchPreview("youtube", "https://www.youtube.com/shorts/abcdef01", {
+    const r = await fetchPreview("tiktok", "https://www.tiktok.com/@a/video/123", {
       fetch: () => Promise.reject(err),
     });
     expect(r).toEqual({ status: "unavailable", reason: "timeout" });
   });
 
   it("drops non-https thumbnails", async () => {
-    const r = await fetchPreview("youtube", "https://www.youtube.com/shorts/abcdef01", {
+    const r = await fetchPreview("tiktok", "https://www.tiktok.com/@a/video/123", {
       fetch: () => json({ title: "x", thumbnail_url: "http://insecure/x.jpg" }),
     });
     expect(r).toEqual({ status: "fetched", title: "x", thumbnailUrl: null });
+  });
+
+  it("falls back to YouTube's public cover when oEmbed gives nothing", async () => {
+    const r = await fetchPreview("youtube", "https://www.youtube.com/shorts/abcdef01", {
+      fetch: () => json({}, 403),
+    });
+    expect(r).toEqual({
+      status: "fetched",
+      title: null,
+      thumbnailUrl: "https://i.ytimg.com/vi/abcdef01/hqdefault.jpg",
+    });
+  });
+
+  it("follows one redirect to an allowed https host, and refuses others", async () => {
+    const calls: string[] = [];
+    const redirecting = (loc: string) => (u: RequestInfo | URL) => {
+      calls.push(String(u));
+      return Promise.resolve(
+        calls.length === 1
+          ? new Response(null, { status: 301, headers: { location: loc } })
+          : new Response(JSON.stringify({ title: "T" }), { status: 200 }),
+      );
+    };
+    const ok = await fetchPreview("tiktok", "https://www.tiktok.com/@a/video/1", {
+      fetch: redirecting("https://www.tiktok.com/oembed?x=1") as typeof fetch,
+    });
+    expect(ok).toMatchObject({ status: "fetched", title: "T" });
+
+    calls.length = 0;
+    const bad = await fetchPreview("tiktok", "https://www.tiktok.com/@a/video/1", {
+      fetch: redirecting("http://169.254.169.254/latest") as typeof fetch,
+    });
+    expect(bad).toMatchObject({ status: "unavailable" });
+    expect(calls).toHaveLength(1);
   });
 });

@@ -8,6 +8,7 @@ import {
   type FormState,
 } from "@/app/(dashboard)/dashboard/actions";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmit } from "./confirm-submit";
 import { Input } from "@/components/ui/input";
 import { FormMessage } from "./form-message";
 import { ThumbnailUpload } from "./thumbnail-upload";
@@ -52,7 +53,10 @@ export function PartRow({
           <span className="mr-2 inline-block rounded bg-muted px-2 py-0.5 text-xs font-medium capitalize">
             {part.platform}
           </span>
-          <span className="text-sm font-medium">Part {part.position}</span>
+          <span className="text-sm font-medium">
+            Part {part.position}
+            {part.title ? `: ${part.title}` : ""}
+          </span>
           <a
             href={part.url}
             target="_blank"
@@ -126,6 +130,11 @@ export function PartRow({
             ? "uploaded (save to keep it)"
             : (SOURCE_LABEL[part.thumbnailSource] ?? "no cover")}
         </p>
+        {!thumb && (
+          <p className="text-xs text-amber-700">
+            No cover yet. Parts with a cover stand out on your series page and in link previews.
+          </p>
+        )}
         {canUpload && (
           <ThumbnailUpload
             label={thumb ? "Replace cover image" : "Upload cover image"}
@@ -145,9 +154,14 @@ export function PartRow({
       <form action={deletePartAction}>
         <input type="hidden" name="seriesId" value={seriesId} />
         <input type="hidden" name="partId" value={part.id} />
-        <Button type="submit" variant="ghost" size="sm" className="text-red-600">
+        <ConfirmSubmit
+          variant="ghost"
+          size="sm"
+          className="text-red-600"
+          message={`Delete part ${part.position}${part.title ? ` (“${part.title}”)` : ""}? This can't be undone.`}
+        >
           Delete part
-        </Button>
+        </ConfirmSubmit>
       </form>
     </li>
   );

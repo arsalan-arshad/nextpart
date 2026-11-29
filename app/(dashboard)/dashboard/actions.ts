@@ -61,6 +61,8 @@ export async function setHandleAction(_prev: FormState, formData: FormData): Pro
     return { error: message(error) };
   }
   revalidatePath("/dashboard", "layout");
+  // First claim: the claim card disappears, so confirm on the dashboard itself.
+  if (formData.get("first") === "1") redirect("/dashboard?handle=claimed");
   return { ok: true };
 }
 

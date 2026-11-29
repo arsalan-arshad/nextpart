@@ -58,7 +58,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
       verificationTokensTable: verificationTokens,
     }),
     session: { strategy: "jwt" },
-    pages: { signIn: "/login", verifyRequest: "/login?check=1" },
+    pages: { signIn: "/login", verifyRequest: "/login/check" },
     providers: [magicLinkProvider()],
     events: {
       // Admin-only sign-in log: time and approximate place, never the IP address.
