@@ -46,7 +46,7 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
         message?: string;
         preview?:
           | { status: "fetched"; title: string | null; thumbnailUrl: string | null }
-          | { status: "unavailable" };
+          | { status: "unavailable"; reason?: string };
       };
       if (!res.ok || !data.preview) {
         setPreview({ kind: "manual", reason: data.message ?? "Preview failed." });
@@ -60,7 +60,16 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
         }
         setPreview({ kind: "fetched" });
       } else {
-        setPreview({ kind: "manual", reason: "No preview available for this link." });
+        const why = data.preview.reason;
+        setPreview({
+          kind: "manual",
+          reason:
+            why === "timeout"
+              ? "The platform took too long to answer."
+              : why === "failed"
+                ? "The platform didn't return a preview for this link (it may be private, removed, or blocking automated requests)."
+                : "No preview is available for this link.",
+        });
       }
     } catch {
       setPreview({ kind: "manual", reason: "Preview failed." });
@@ -100,7 +109,9 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
         </div>
         {preview.kind === "fetched" && (
           <p className="text-sm text-green-700">
-            Preview fetched. You can still edit the title and cover.
+            {title
+              ? "Preview fetched. You can still edit the title and cover."
+              : "Cover fetched, but the platform gave no title. Type the title below."}
           </p>
         )}
         {isInstagram && (
