@@ -38,7 +38,7 @@ export function ContinueBanner({
   return (
     <a
       href={`#part-${target.position}`}
-      className="mt-6 flex items-center justify-between rounded-lg border border-border bg-muted px-4 py-3 font-medium"
+      className="mt-6 flex items-center justify-between rounded-2xl bg-tape px-4 py-3 font-semibold text-tape-foreground"
       data-testid="continue"
     >
       <span>Continue from part {target.position}</span>

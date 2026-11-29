@@ -48,7 +48,7 @@ export default async function HomePage() {
     : { href: "/login", label: "Get started" };
 
   return (
-    <div className="space-y-16 pt-8 sm:pt-14">
+    <div className="space-y-20 pt-4 sm:pt-10">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -76,74 +76,69 @@ export default async function HomePage() {
           ],
         }}
       />
-      <section className="space-y-5">
-        <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-          Make sure viewers can always find part 2.
-        </h1>
-        <p className="max-w-xl text-lg text-muted-foreground">
-          {brand.name} gives your multi-part Reels, TikToks and Shorts one ordered page. Share a
-          single link, and viewers can watch in order and pick up where they left off.
-        </p>
-        <div className="flex flex-wrap items-center gap-4">
-          <Button asChild size="lg">
-            <Link href={cta.href}>{cta.label}</Link>
-          </Button>
-          <a
-            href={githubUrl()}
-            rel="noopener noreferrer"
-            className="text-sm underline underline-offset-4"
-          >
-            View the source on GitHub
-          </a>
+      <section className="space-y-8">
+        <div className="space-y-5">
+          <h1 className="font-display text-balance text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl">
+            Make sure viewers can always find part 2.
+          </h1>
+          <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
+            {brand.name} gives your multi-part Reels, TikToks and Shorts one ordered page. Share a
+            single link, and viewers can watch in order and pick up where they left off.
+          </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button asChild size="lg">
+              <Link href={cta.href}>{cta.label}</Link>
+            </Button>
+            <a
+              href={githubUrl()}
+              rel="noopener noreferrer"
+              className="text-sm underline underline-offset-4"
+            >
+              View the source on GitHub
+            </a>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Free and open source. Sign in with your email, no password.
+          </p>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Free and open source. Sign in with your email, no password.
-        </p>
-      </section>
 
-      <section
-        aria-labelledby="mock-title"
-        className="rounded-xl border border-border bg-muted/40 p-4 sm:p-6"
-      >
-        <h2 id="mock-title" className="sr-only">
-          Example series page
-        </h2>
-        <div className="mx-auto max-w-sm space-y-3 rounded-lg border border-border bg-background p-4 shadow-sm">
-          <p className="text-xs text-muted-foreground">@yourhandle</p>
-          <p className="text-xl font-semibold">Example: a three-part story</p>
-          <ol className="space-y-2">
+        <figure aria-labelledby="strip-caption" className="relative max-w-md pt-4">
+          <ol className="grid grid-cols-3 gap-3 sm:gap-5">
             {MOCK_PARTS.map((p) => (
-              <li key={p.n} className="flex items-center gap-3 rounded-md border border-border p-2">
-                <span
-                  aria-hidden
-                  className="flex h-14 w-9 shrink-0 items-center justify-center rounded bg-muted text-sm font-semibold"
-                >
+              <li
+                key={p.n}
+                className={`relative flex aspect-[9/16] flex-col justify-between rounded-2xl border p-3 sm:p-4 ${
+                  p.n === 3
+                    ? "border-transparent bg-primary text-primary-foreground"
+                    : "border-border bg-card"
+                }`}
+              >
+                <span className="font-display text-6xl font-extrabold leading-none sm:text-8xl">
                   {p.n}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs text-muted-foreground">
-                    Part {p.n} · {p.platform}
+                <span className="space-y-0.5">
+                  <span className="block text-xs opacity-70">{p.platform}</span>
+                  <span className="block text-sm font-semibold leading-tight sm:text-base">
+                    {p.title}
                   </span>
-                  <span className="block truncate text-sm font-medium">{p.title}</span>
                 </span>
-                <span
-                  aria-hidden
-                  className="rounded bg-primary px-2 py-1 text-xs text-primary-foreground"
-                >
-                  Watch
-                </span>
+                {p.n === 3 && (
+                  <span className="absolute -top-3 right-1 rotate-3 rounded-full bg-tape px-2.5 py-1 text-[11px] font-bold text-tape-foreground shadow-sm sm:right-2 sm:text-xs">
+                    Next part
+                  </span>
+                )}
               </li>
             ))}
           </ol>
-        </div>
-        <p className="mt-3 text-center text-xs text-muted-foreground">
-          An illustration, not a real series.
-        </p>
+          <figcaption id="strip-caption" className="mt-3 text-xs text-muted-foreground">
+            An illustration, not a real series.
+          </figcaption>
+        </figure>
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold">Why this exists</h2>
-        <p className="max-w-2xl text-muted-foreground">
+        <h2 className="text-3xl font-bold">Why this exists</h2>
+        <p className="max-w-2xl leading-relaxed text-muted-foreground">
           Instagram&apos;s &ldquo;Link a Reel&rdquo; feature, which let you attach the next part to
           a Reel, was removed on 28 October 2026. Meta has been testing a Series feature for
           episodic Reels, but as of the last public reporting it reached only selected creators in a
@@ -152,23 +147,23 @@ export default async function HomePage() {
         </p>
       </section>
 
-      <section aria-labelledby="benefits" className="space-y-4">
-        <h2 id="benefits" className="text-2xl font-semibold">
+      <section aria-labelledby="benefits" className="space-y-2">
+        <h2 id="benefits" className="text-3xl font-bold">
           What you get
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-3">
+        <ul className="divide-y divide-border border-y border-border">
           {BENEFITS.map((b) => (
-            <li key={b.title} className="rounded-lg border border-border p-4">
-              <h3 className="font-medium">{b.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{b.body}</p>
+            <li key={b.title} className="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
+              <h3 className="font-display text-lg font-bold">{b.title}</h3>
+              <p className="max-w-xl leading-relaxed text-muted-foreground">{b.body}</p>
             </li>
           ))}
         </ul>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-semibold">Honest limits</h2>
-        <ul className="list-disc space-y-1 pl-6 text-muted-foreground">
+        <h2 className="text-3xl font-bold">Honest limits</h2>
+        <ul className="list-disc space-y-2 pl-6 leading-relaxed text-muted-foreground">
           <li>
             You paste the links to your own videos. {brand.name} doesn&apos;t scrape Instagram or
             anyone&apos;s account.
@@ -187,10 +182,10 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <section className="rounded-xl border border-border p-6 text-center">
-        <h2 className="text-2xl font-semibold">Ready for part 2?</h2>
-        <div className="mt-4">
-          <Button asChild size="lg">
+      <section className="rounded-3xl bg-foreground px-6 py-10 text-center text-background">
+        <h2 className="text-3xl font-bold sm:text-4xl">Ready for part 2?</h2>
+        <div className="mt-5">
+          <Button asChild size="lg" className="bg-tape text-tape-foreground hover:opacity-90">
             <Link href={cta.href}>{cta.label}</Link>
           </Button>
         </div>

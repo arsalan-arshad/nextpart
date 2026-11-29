@@ -31,7 +31,7 @@ export async function renderCard(input: {
         width: "100%",
         height: "100%",
         display: "flex",
-        background: "linear-gradient(135deg, #0b0b10 0%, #1b1530 55%, #2a1650 100%)",
+        background: "#0f1226",
         color: "#ffffff",
         padding: 64,
         fontFamily: "sans-serif",
@@ -54,9 +54,9 @@ export async function renderCard(input: {
               width: 56,
               height: 56,
               borderRadius: 16,
-              background: "#ffffff",
-              color: "#1b1530",
-              fontSize: 34,
+              background: "#3b3bff",
+              color: "#ffffff",
+              fontSize: 30,
               fontWeight: 700,
             }}
           >
@@ -68,7 +68,7 @@ export async function renderCard(input: {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ display: "flex", fontSize: 28, color: "#b9a8ff" }}>{input.kicker}</div>
+          <div style={{ display: "flex", fontSize: 28, color: "#ffd23f" }}>{input.kicker}</div>
           <div
             style={{
               display: "flex",
@@ -96,8 +96,8 @@ export async function renderCard(input: {
                 height: 52,
                 padding: "0 22px",
                 borderRadius: 26,
-                background: i === 0 ? "#ffffff" : "rgba(255,255,255,0.14)",
-                color: i === 0 ? "#1b1530" : "#ffffff",
+                background: i === 0 ? "#ffd23f" : "rgba(255,255,255,0.14)",
+                color: i === 0 ? "#0f1226" : "#ffffff",
                 fontSize: 26,
                 fontWeight: 600,
               }}

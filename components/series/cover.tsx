@@ -23,7 +23,7 @@ export function Cover({
   return (
     <div
       className={cn(
-        "flex aspect-[9/16] items-center justify-center overflow-hidden rounded-md bg-muted",
+        "flex aspect-[9/16] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-primary/20 to-muted",
         className,
       )}
     >
@@ -37,7 +37,7 @@ export function Cover({
           className="h-full w-full object-cover"
         />
       ) : (
-        <span aria-hidden className="text-2xl font-semibold text-muted-foreground">
+        <span aria-hidden className="font-display text-4xl font-extrabold text-primary">
           {label}
         </span>
       )}
