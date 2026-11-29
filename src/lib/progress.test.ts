@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseProgress, progressKey, resolveContinue, serializeProgress } from "./progress";
+import { parseProgress, progressKey, resolveContinue, resolveNext, serializeProgress } from "./progress";
 
 describe("progress", () => {
   it("uses the documented key", () => {
@@ -30,5 +30,23 @@ describe("progress", () => {
       partId: "a",
       position: 1,
     });
+  });
+});
+
+describe("resolveNext", () => {
+  const parts = [
+    { id: "a", position: 1 },
+    { id: "b", position: 2 },
+    { id: "c", position: 4 },
+  ];
+  const at = (partId: string, position: number) => ({ partId, position, updatedAt: "2026-01-01T00:00:00Z" });
+  it("offers the part after the last one watched", () => {
+    expect(resolveNext(at("a", 1), parts)).toEqual({ kind: "next", partId: "b", position: 2 });
+    expect(resolveNext(at("b", 2), parts)).toEqual({ kind: "next", partId: "c", position: 4 });
+  });
+  it("says caught up after the last part, and ignores unknown parts", () => {
+    expect(resolveNext(at("c", 4), parts)).toEqual({ kind: "caught-up", position: 4 });
+    expect(resolveNext(at("gone", 1), parts)).toBeNull();
+    expect(resolveNext(null, parts)).toBeNull();
   });
 });

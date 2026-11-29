@@ -42,3 +42,21 @@ export function resolveContinue(
   const part = parts.find((p) => p.id === progress.partId);
   return part ? { partId: part.id, position: part.position } : null;
 }
+
+/**
+ * What the banner should offer a returning viewer. Progress is the last part they opened, so the
+ * useful thing is the part after it. After the last part there is nothing left to continue to.
+ */
+export function resolveNext(
+  progress: Progress | null,
+  parts: readonly { id: string; position: number }[],
+): { kind: "next"; partId: string; position: number } | { kind: "caught-up"; position: number } | null {
+  const current = resolveContinue(progress, parts);
+  if (!current) return null;
+  const next = [...parts]
+    .filter((p) => p.position > current.position)
+    .sort((a, b) => a.position - b.position)[0];
+  return next
+    ? { kind: "next", partId: next.id, position: next.position }
+    : { kind: "caught-up", position: current.position };
+}

@@ -5,8 +5,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { randomInt } from "node:crypto";
 import { generateVerifyCode, normalizeProfileUrl } from "@/src/modules/verification";
-import { looksLikeImageUrl, SeriesError, suggestSlug } from "@/src/modules/series";
+import { fetchPreview } from "@/src/modules/oembed";
+import { looksLikeImageUrl, normalizePartUrl, SeriesError, suggestSlug } from "@/src/modules/series";
 import { auth } from "@/src/server/auth";
+import { getEnv } from "@/src/server/env";
 import * as repo from "@/src/server/series-repository";
 import { rateLimit } from "@/src/server/rate-limit";
 import { cacheThumbnail, isOwnStorageUrl } from "@/src/server/thumb-cache";
@@ -179,20 +181,46 @@ export async function addPartAction(_prev: FormState, formData: FormData): Promi
   const parsed = partFields.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   const d = parsed.data;
-  if (!d.title) return { error: "Add a title for this part (the preview couldn't supply one)." };
-  const thumbnailUrl = await cacheThumbnail(d.thumbnailUrl);
+  // Creators often press "Add part" without "Preview": fetch the preview here so title and cover
+  // are still filled in when the platform shares them.
+  let title = d.title;
+  let coverUrl = d.thumbnailUrl;
+  let coverSource = d.thumbnailSource;
+  if (!title || !coverUrl) {
+    const checked = normalizePartUrl(d.url);
+    if (checked.ok && checked.value.platform !== "instagram") {
+      const preview = await fetchPreview(checked.value.platform, checked.value.url, {
+        fetch,
+        instagramToken: getEnv().INSTAGRAM_OEMBED_TOKEN,
+      });
+      if (preview.status === "fetched") {
+        title ||= preview.title ?? "";
+        if (!coverUrl && preview.thumbnailUrl) {
+          coverUrl = preview.thumbnailUrl;
+          coverSource = "oembed";
+        }
+      }
+    }
+  }
+  if (!title) {
+    return {
+      error:
+        "Add a title for this part. The platform didn't share one for this link, so type it in the Title box.",
+    };
+  }
+  const thumbnailUrl = await cacheThumbnail(coverUrl);
   try {
     await repo.addPart(userId, d.seriesId, {
       url: d.url,
-      title: d.title,
+      title,
       thumbnailUrl,
       // A cover is "fetched" only if the preview supplied it; a hand-pasted one is "url".
       thumbnailSource: thumbnailUrl
-        ? d.thumbnailSource === "upload" && !isOwnStorageUrl(thumbnailUrl)
+        ? coverSource === "upload" && !isOwnStorageUrl(thumbnailUrl)
           ? "url"
-          : d.thumbnailSource === "none"
+          : coverSource === "none"
             ? "url"
-            : d.thumbnailSource
+            : coverSource
         : "none",
     });
   } catch (error) {
