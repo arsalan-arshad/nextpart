@@ -58,6 +58,9 @@ export default async function AdminPage({
         <Link href="/admin?view=closed" className={closed ? "font-semibold" : "underline"}>
           Handled
         </Link>
+        <Link href="/admin/verifications" className="underline">
+          Verification
+        </Link>
       </nav>
 
       {rows.length === 0 ? (

@@ -6,6 +6,7 @@ import { cache } from "react";
 import { Cover } from "@/components/series/cover";
 import { ContinueBanner, WatchLink } from "@/components/series/progress";
 import { FollowForm } from "@/components/series/follow-form";
+import { VerifiedBadge } from "@/components/verified-badge";
 import { SiteCredit } from "@/components/series/site-credit";
 import { appOrigin, profileUrl, seriesUrl } from "@/src/config/brand";
 import { JsonLd } from "@/src/lib/jsonld";
@@ -131,6 +132,7 @@ export default async function SeriesPage({
           >
             @{data.ownerHandle}
           </a>
+          {data.ownerVerified && <VerifiedBadge className="ml-2" />}
         </p>
         <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">
           {data.title}

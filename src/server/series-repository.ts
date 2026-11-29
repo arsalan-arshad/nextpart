@@ -412,7 +412,7 @@ export async function unpublishSeries(
 /** Only published series are ever returned; drafts yield null (404 upstream). */
 export async function getPublishedSeries(handle: string, slug: string, db: Db = getDb()) {
   const [row] = await db
-    .select({ series: series, ownerHandle: users.handle })
+    .select({ series: series, ownerHandle: users.handle, ownerVerifiedAt: users.verifiedAt })
     .from(series)
     .innerJoin(users, eq(users.id, series.userId))
     .where(
@@ -429,6 +429,7 @@ export async function getPublishedSeries(handle: string, slug: string, db: Db = 
   return {
     ...row.series,
     ownerHandle: row.ownerHandle ?? handle.toLowerCase(),
+    ownerVerified: Boolean(row.ownerVerifiedAt),
     parts: await listParts(row.series.id, db),
   };
 }
@@ -485,7 +486,13 @@ export async function listOwnedSeriesWithCounts(userId: string, db: Db = getDb()
 /** Published series for a handle, or null when the handle doesn't exist. */
 export async function getPublicProfile(handle: string, db: Db = getDb()) {
   const [user] = await db
-    .select({ id: users.id, handle: users.handle, name: users.name, bio: users.bio })
+    .select({
+      id: users.id,
+      handle: users.handle,
+      name: users.name,
+      bio: users.bio,
+      verifiedAt: users.verifiedAt,
+    })
     .from(users)
     .where(and(eq(users.handle, handle.toLowerCase()), isNull(users.suspendedAt)))
     .limit(1);
@@ -503,7 +510,13 @@ export async function getPublicProfile(handle: string, db: Db = getDb()) {
     .where(and(eq(series.userId, user.id), eq(series.isPublished, true), isNull(series.hiddenAt)))
     .groupBy(series.id)
     .orderBy(sql`${series.publishedAt} desc`);
-  return { handle: user.handle, name: user.name, bio: user.bio, series: list };
+  return {
+    handle: user.handle,
+    name: user.name,
+    bio: user.bio,
+    verified: Boolean(user.verifiedAt),
+    series: list,
+  };
 }
 
 /** Outbound URL for a part, only when its series is published. */
