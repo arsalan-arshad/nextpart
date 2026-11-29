@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Cover } from "@/components/series/cover";
 import { SiteCredit } from "@/components/series/site-credit";
-import { profileUrl } from "@/src/config/brand";
+import { appOrigin, profileUrl } from "@/src/config/brand";
+import { ogImage } from "@/src/lib/og-meta";
 import { getPublicProfile } from "@/src/server/series-repository";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,19 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: `@${data.handle}`,
     description: `Series by @${data.handle}.`,
     alternates: { canonical: profileUrl(data.handle) },
+    openGraph: {
+      type: "profile",
+      url: profileUrl(data.handle),
+      title: `@${data.handle}`,
+      images: [
+        ogImage(`/og/profile/${encodeURIComponent(data.handle)}`, `@${data.handle} on NextPart`),
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `@${data.handle}`,
+      images: [`${appOrigin()}/og/profile/${encodeURIComponent(data.handle)}`],
+    },
   };
 }
 
