@@ -161,3 +161,17 @@ Stay on free/hobby:
 ## PostHog (optional)
 
 Create a free PostHog project, then in Railway set `NEXT_PUBLIC_POSTHOG_KEY` (project API key, `phc_…`) and, for an EU project, `NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`. `NEXT_PUBLIC_*` values are inlined at build time, so redeploy after changing them. Leave the key empty to keep analytics off.
+
+## Follow emails: outbox cron
+
+`part_added` mail is queued in `email_outbox` when a part is added to a published series and sent by `POST /api/internal/send-outbox`. Set `INTERNAL_CRON_SECRET` (e.g. `openssl rand -base64 32`) in Railway; the route returns 404 until it is set.
+
+Create a Railway **Cron** service (schedule `*/5 * * * *`) with this start command:
+
+```sh
+curl -fsS -X POST -H "Authorization: Bearer $INTERNAL_CRON_SECRET" "$NEXT_PUBLIC_APP_URL/api/internal/send-outbox"
+```
+
+Failures retry with backoff (15 min x attempt, max 5), then stay in the table with `last_error` for a manual look. Rows are skipped (not sent) if the follower unsubscribed or the series was unpublished meanwhile.
+
+Unsubscribe links are signed with `AUTH_SECRET`; **rotating `AUTH_SECRET` invalidates unsubscribe links in emails already sent**, so rotate before real followers exist.

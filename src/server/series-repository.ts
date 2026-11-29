@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import { and, asc, count, eq, gt, ne, sql } from "drizzle-orm";
 import { parts, series, users, type Part, type Series } from "@/src/db/schema";
 import { getDb } from "@/src/server/db";
+import { enqueuePartAdded } from "@/src/server/follow-repository";
 import {
   SeriesError,
   applyOrder,
@@ -234,7 +235,7 @@ export async function addPart(
   return db.transaction(async (tx) => {
     // Lock the series row so concurrent adds can't pick the same position.
     const [owned] = await tx
-      .select({ id: series.id })
+      .select({ id: series.id, isPublished: series.isPublished })
       .from(series)
       .where(and(eq(series.id, seriesId), eq(series.userId, userId)))
       .for("update");
@@ -257,6 +258,9 @@ export async function addPart(
       })
       .returning();
     if (!row) throw new Error("Insert returned no row");
+    // New part on a published series: queue mail for confirmed followers (US-12).
+    // Drafts never notify; the outbox is drained separately so adding a part never waits on mail.
+    if (owned.isPublished) await enqueuePartAdded(tx, seriesId, row.id);
     return row;
   });
 }

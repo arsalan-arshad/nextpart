@@ -58,12 +58,12 @@ Prompts: [prompts/06-follow-and-email.md](../prompts/06-follow-and-email.md), [p
 
 Goal: viewers can follow a series by email (double opt-in, unsubscribe). Creators see page views, clicks per part, and drop-off.
 
-- [ ] US-11: follow form, confirm email, idempotent / non-leaky responses
-- [ ] US-12: new-part emails for confirmed followers only; unsubscribe works; outbox or documented send path
-- [ ] Privacy page updated to match real behaviour
+- [x] US-11: follow form, confirm email, idempotent / non-leaky responses
+- [x] US-12: new-part emails for confirmed followers only; unsubscribe works; outbox or documented send path
+- [x] Privacy page updated to match real behaviour
 - [ ] US-13: visitor cookie, daily-deduped page views, tracked part clicks, owner-only analytics UI + funnel math tests
 - [ ] Rate limits on follow, track, magic link, oEmbed
-- [ ] Playwright or integration coverage for confirm/unsubscribe (tokens from DB, no real Resend in CI)
+- [x] Playwright or integration coverage for confirm/unsubscribe (tokens from DB, no real Resend in CI)
 
 ## M4 — Landing, polish, launch prep
 

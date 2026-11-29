@@ -288,3 +288,10 @@ No circular imports from modules into `app/`.
 - `POST /api/dashboard/oembed` is session-required and rate limited (20/min per user, in-memory per process). Official oEmbed only: YouTube and TikTok without a token, Instagram only with `INSTAGRAM_OEMBED_TOKEN`; 4 s timeout, failures never block saving a part.
 - A title is required to add a part; the UI states whether the cover was fetched or entered by hand (`thumbnail_source`).
 - Reordering uses up/down buttons (drag-and-drop is optional and not built).
+
+### Follow implementation notes (M3 part 1)
+
+- Confirm tokens: random 32 bytes, SHA-256 hash stored, replaced with a random hash after use (single use). Unsubscribe tokens are stateless `followId.HMAC(AUTH_SECRET)` so every email can carry a working link without storing the raw token; `unsubscribe_token_hash` holds the hash of the first issued one and is not used for lookup.
+- Confirm mail is sent inline (failure is logged; re-submitting the form resends). `part_added` is queued in the add-part transaction (published series only) and drained by the cron route.
+- The follow form returns the same reply for new, pending and confirmed emails; a rate limit of 3/hour per (series, email) and 10/hour per IP (in memory, IP never stored) plus a honeypot field guard against abuse.
+- Known limitation: some mail security scanners pre-fetch links, which can auto-confirm or auto-unsubscribe. A POST-confirm interstitial is a possible later hardening.
