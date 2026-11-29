@@ -9,6 +9,7 @@ export interface Fixture {
   publishedSlug: string;
   draftSlug: string;
   shortCode: string;
+  draftShortCode: string;
   parts: { id: string; title: string }[];
   cleanup: () => Promise<void>;
 }
@@ -50,6 +51,7 @@ export async function createFixture(): Promise<Fixture> {
     publishedSlug: "e2e-published",
     draftSlug: "e2e-draft",
     shortCode: pub.shortCode,
+    draftShortCode: draft.shortCode,
     parts,
     cleanup: async () => {
       await getDb().delete(users).where(eq(users.id, user.id));
