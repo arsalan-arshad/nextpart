@@ -54,3 +54,17 @@ describe("thumbKey", () => {
     expect(a).not.toBe(thumbKey({ bytes: Buffer.from("other"), type: "image/webp" }));
   });
 });
+
+describe("ownedKey", () => {
+  const base = "https://img.example.com/";
+  const key = `thumbs/${"a".repeat(40)}.webp`;
+  it("returns the key for our own image links only", async () => {
+    const { ownedKey } = await import("./thumb-cache");
+    expect(ownedKey(`https://img.example.com/${key}`, base)).toBe(key);
+    expect(ownedKey(`https://evil.example.com/${key}`, base)).toBeNull();
+    expect(ownedKey("https://img.example.com/other/file.webp", base)).toBeNull();
+    expect(ownedKey("https://img.example.com/thumbs/../secret.webp", base)).toBeNull();
+    expect(ownedKey(null, base)).toBeNull();
+    expect(ownedKey(`https://img.example.com/${key}`, undefined)).toBeNull();
+  });
+});
