@@ -11,7 +11,6 @@ export function describeUnsupported(b: Uint8Array): string | null {
   if (b.length >= 6 && /^GIF8[79]a$/.test(ASCII(b, 0, 6))) return "a GIF";
   if (b.length >= 12 && ASCII(b, 4, 8) === "ftyp") {
     const brand = ASCII(b, 8, 12).toLowerCase();
-    if (/^(heic|heix|hevc|hevx|heim|heis|mif1|msf1)/.test(brand)) return "a HEIC/HEIF photo";
     if (brand.startsWith("avif") || brand.startsWith("avis")) return "an AVIF image";
   }
   if (b.length >= 5 && ASCII(b, 0, 5) === "%PDF-") return "a PDF";
@@ -44,6 +43,8 @@ export const uploadMessages = {
       : "That file isn't a JPEG, PNG or WebP image. Its contents don't match an image we accept, even if the name ends in .jpg or .png. Save or export it as JPEG, PNG or WebP and try again.",
   tooManyPixels: (w: number, h: number) =>
     `That image is ${w} × ${h} pixels (${Math.round((w * h) / 1_000_000)} megapixels), which is too large to process. Resize it to under ${MAX_UPLOAD_PIXELS / 1_000_000} megapixels and try again.`,
+  heicFailed:
+    "This HEIC photo couldn't be converted. Open it in Photos and export or share it as JPEG, then upload that.",
   unreadable:
     "This image looks damaged or incomplete, so it couldn't be read. Try opening and re-saving it as a JPEG or PNG, then upload that.",
   storageOff: "Uploads aren't set up on this site yet. Paste an image link instead.",
