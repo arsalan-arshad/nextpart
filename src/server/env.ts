@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeContactEmail } from "@/src/config/brand";
 
 /**
  * Environment schema. Keys here must match .env.example (enforced by env.test.ts).
@@ -24,7 +25,10 @@ export const envObject = z.object({
   NEXT_PUBLIC_SHORT_URL: z.preprocess(emptyToUndefined, z.url().default("http://localhost:3000")),
   // Display-only values: a malformed one is ignored (default/fallback used), never fatal.
   NEXT_PUBLIC_GITHUB_URL: z.preprocess((v) => lenient(v, z.url()), z.url().optional()),
-  NEXT_PUBLIC_CONTACT_EMAIL: z.preprocess((v) => lenient(v, z.email()), z.email().optional()),
+  NEXT_PUBLIC_CONTACT_EMAIL: z.preprocess(
+    (v) => normalizeContactEmail(typeof v === "string" ? v : undefined) ?? undefined,
+    z.email().optional(),
+  ),
   // Product analytics for the site owner (PostHog). Both optional; unset = analytics off.
   NEXT_PUBLIC_POSTHOG_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   NEXT_PUBLIC_POSTHOG_HOST: z.preprocess(
