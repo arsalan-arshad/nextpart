@@ -32,6 +32,10 @@ export default function PrivacyPage() {
           person.
         </li>
         <li>
+          Where you left off in a series is remembered only in your own browser (local storage). It
+          is never sent to us, and clearing your site data resets it.
+        </li>
+        <li>
           On the marketing, sign-in and creator pages (never on public series pages), the site owner
           may use PostHog product analytics to see how the app is used. It sets no cookies, records
           no sessions and honours Do Not Track.

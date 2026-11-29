@@ -1,9 +1,62 @@
-export default async function ProfilePage({ params }: { params: Promise<{ handle: string }> }) {
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { Cover } from "@/components/series/cover";
+import { SiteCredit } from "@/components/series/site-credit";
+import { profileUrl } from "@/src/config/brand";
+import { getPublicProfile } from "@/src/server/series-repository";
+
+export const dynamic = "force-dynamic";
+
+type Params = Promise<{ handle: string }>;
+
+const load = cache(async (params: Params) => {
   const { handle } = await params;
+  return getPublicProfile(decodeURIComponent(handle).replace(/^@/, ""));
+});
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const data = await load(params);
+  if (!data) return { title: "Not found", robots: { index: false } };
+  return {
+    title: `@${data.handle}`,
+    description: `Series by @${data.handle}.`,
+    alternates: { canonical: profileUrl(data.handle) },
+  };
+}
+
+export default async function ProfilePage({ params }: { params: Params }) {
+  const data = await load(params);
+  if (!data) notFound();
+
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <h1 className="text-2xl font-semibold">@{handle}</h1>
-      <p className="mt-2 text-muted-foreground">Coming soon.</p>
+    <main className="mx-auto max-w-xl px-4 py-8 sm:px-6">
+      <h1 className="text-3xl font-semibold">@{data.handle}</h1>
+      {data.bio && <p className="mt-2 text-muted-foreground">{data.bio}</p>}
+
+      {data.series.length === 0 ? (
+        <p className="mt-8 text-muted-foreground">No published series yet.</p>
+      ) : (
+        <ul className="mt-8 space-y-3">
+          {data.series.map((s) => (
+            <li key={s.id}>
+              <a
+                href={`/@${data.handle}/${s.slug}`}
+                className="flex items-center gap-3 rounded-lg border border-border p-3 hover:bg-muted"
+              >
+                <Cover src={s.coverUrl} label="▶" className="aspect-video w-24 shrink-0" />
+                <div className="min-w-0">
+                  <h2 className="font-medium leading-snug">{s.title}</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {s.partCount} {s.partCount === 1 ? "part" : "parts"}
+                  </p>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <SiteCredit />
     </main>
   );
 }

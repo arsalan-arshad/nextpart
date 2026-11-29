@@ -1,30 +1,104 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
+import { Cover } from "@/components/series/cover";
+import { ContinueBanner, WatchLink } from "@/components/series/progress";
+import { SiteCredit } from "@/components/series/site-credit";
+import { seriesUrl } from "@/src/config/brand";
 import { getPublishedSeries } from "@/src/server/series-repository";
 
-// Drafts and unknown slugs are a plain 404. The full public page ships in M2.
+// Drafts and unknown slugs are a plain 404 (no "this is a draft" leak).
 export const dynamic = "force-dynamic";
 
-export default async function SeriesPage({
-  params,
-}: {
-  params: Promise<{ handle: string; slug: string }>;
-}) {
+type Params = Promise<{ handle: string; slug: string }>;
+
+const load = cache(async (params: Params) => {
   const { handle, slug } = await params;
-  const data = await getPublishedSeries(decodeURIComponent(handle), slug);
+  return getPublishedSeries(decodeURIComponent(handle).replace(/^@/, ""), slug);
+});
+
+const PLATFORM_LABEL: Record<string, string> = {
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+};
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const data = await load(params);
+  if (!data) return { title: "Not found", robots: { index: false } };
+  const url = seriesUrl(data.ownerHandle, data.slug);
+  const image = data.coverUrl ?? data.parts.find((p) => p.thumbnailUrl)?.thumbnailUrl ?? null;
+  const description = data.description ?? `${data.parts.length} parts, in order.`;
+  return {
+    title: data.title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      url,
+      title: data.title,
+      description,
+      ...(image ? { images: [image] } : {}),
+    },
+    twitter: { card: image ? "summary_large_image" : "summary", title: data.title, description },
+  };
+}
+
+export default async function SeriesPage({ params }: { params: Params }) {
+  const data = await load(params);
   if (!data) notFound();
+
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <h1 className="text-2xl font-semibold">{data.title}</h1>
-      <ol className="mt-6 space-y-2">
+    <main className="mx-auto max-w-xl px-4 py-8 sm:px-6">
+      <header className="space-y-3">
+        {data.coverUrl && <Cover src={data.coverUrl} label="" className="aspect-video w-full" />}
+        <p className="text-sm text-muted-foreground">
+          <a href={`/@${data.ownerHandle}`} className="underline">
+            @{data.ownerHandle}
+          </a>
+        </p>
+        <h1 className="text-3xl font-semibold leading-tight">{data.title}</h1>
+        {data.description && (
+          <p className="whitespace-pre-line text-muted-foreground">{data.description}</p>
+        )}
+      </header>
+
+      <ContinueBanner
+        seriesId={data.id}
+        parts={data.parts.map((p) => ({ id: p.id, position: p.position }))}
+      />
+
+      <ol className="mt-6 space-y-4">
         {data.parts.map((part) => (
-          <li key={part.id}>
-            <a href={part.url} rel="noopener noreferrer" className="underline">
-              Part {part.position}
-              {part.title ? `: ${part.title}` : ""}
-            </a>
+          <li
+            key={part.id}
+            id={`part-${part.position}`}
+            className="flex scroll-mt-4 gap-3 rounded-lg border border-border p-3 target:ring-2 target:ring-primary"
+          >
+            <Cover
+              src={part.thumbnailUrl}
+              label={String(part.position)}
+              className="w-20 shrink-0 sm:w-24"
+            />
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  Part {part.position} · {PLATFORM_LABEL[part.platform] ?? part.platform}
+                </p>
+                <h2 className="font-medium leading-snug">
+                  {part.title ?? `Part ${part.position}`}
+                </h2>
+              </div>
+              <WatchLink seriesId={data.id} partId={part.id} position={part.position}>
+                Watch part {part.position}
+              </WatchLink>
+            </div>
           </li>
         ))}
       </ol>
+
+      {/* Follow form arrives with prompt 06. */}
+      <SiteCredit />
     </main>
   );
 }

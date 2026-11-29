@@ -414,7 +414,11 @@ export async function getPublishedSeries(handle: string, slug: string, db: Db = 
     )
     .limit(1);
   if (!row) return null;
-  return { ...row.series, ownerHandle: row.ownerHandle, parts: await listParts(row.series.id, db) };
+  return {
+    ...row.series,
+    ownerHandle: row.ownerHandle ?? handle.toLowerCase(),
+    parts: await listParts(row.series.id, db),
+  };
 }
 
 export async function resolveShortCode(code: string, db: Db = getDb()) {
@@ -454,4 +458,41 @@ export async function listOwnedSeriesWithCounts(userId: string, db: Db = getDb()
     .where(eq(series.userId, userId))
     .groupBy(series.id)
     .orderBy(sql`${series.createdAt} desc`);
+}
+
+/* ------------------------------ public profile ------------------------------ */
+
+/** Published series for a handle, or null when the handle doesn't exist. */
+export async function getPublicProfile(handle: string, db: Db = getDb()) {
+  const [user] = await db
+    .select({ id: users.id, handle: users.handle, name: users.name, bio: users.bio })
+    .from(users)
+    .where(eq(users.handle, handle.toLowerCase()))
+    .limit(1);
+  if (!user?.handle) return null;
+  const list = await db
+    .select({
+      id: series.id,
+      slug: series.slug,
+      title: series.title,
+      coverUrl: series.coverUrl,
+      partCount: count(parts.id),
+    })
+    .from(series)
+    .leftJoin(parts, eq(parts.seriesId, series.id))
+    .where(and(eq(series.userId, user.id), eq(series.isPublished, true)))
+    .groupBy(series.id)
+    .orderBy(sql`${series.publishedAt} desc`);
+  return { handle: user.handle, name: user.name, bio: user.bio, series: list };
+}
+
+/** Outbound URL for a part, only when its series is published. */
+export async function getPartRedirect(partId: string, db: Db = getDb()) {
+  const [row] = await db
+    .select({ url: parts.url, id: parts.id, seriesId: parts.seriesId })
+    .from(parts)
+    .innerJoin(series, eq(series.id, parts.seriesId))
+    .where(and(eq(parts.id, partId), eq(series.isPublished, true)))
+    .limit(1);
+  return row ?? null;
 }
