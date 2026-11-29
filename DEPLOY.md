@@ -58,7 +58,13 @@ NEXT_PUBLIC_SHORT_URL=https://np.arsalandev.studio
 RESEND_API_KEY=
 EMAIL_FROM=NextPart <noreply@arsalandev.studio>
 INSTAGRAM_OEMBED_TOKEN=       # optional; leave empty if you do not have a Meta token
-INTERNAL_CRON_SECRET=         # openssl rand -base64 32  (if outbox cron is enabled)
+INTERNAL_CRON_SECRET=         # 32+ characters, openssl rand -base64 32 (if outbox cron is enabled)
+
+# Optional public values (inlined at build time)
+NEXT_PUBLIC_CONTACT_EMAIL=    # shown on privacy/terms; falls back to GitHub issues when empty
+NEXT_PUBLIC_GITHUB_URL=       # footer link; defaults to https://github.com/arsalan-arshad/nextpart
+NEXT_PUBLIC_POSTHOG_KEY=      # optional, see PostHog below; empty keeps analytics off
+NEXT_PUBLIC_POSTHOG_HOST=     # optional, e.g. https://eu.i.posthog.com
 
 # Optional cover uploads (Cloudflare R2 or S3-compatible)
 S3_ENDPOINT=
@@ -175,3 +181,15 @@ curl -fsS -X POST -H "Authorization: Bearer $INTERNAL_CRON_SECRET" "$NEXT_PUBLIC
 Failures retry with backoff (15 min x attempt, max 5), then stay in the table with `last_error` for a manual look. Rows are skipped (not sent) if the follower unsubscribed or the series was unpublished meanwhile.
 
 Unsubscribe links are signed with `AUTH_SECRET`; **rotating `AUTH_SECRET` invalidates unsubscribe links in emails already sent**, so rotate before real followers exist.
+
+## Runtime services and free-tier assumptions
+
+| Service | Used for | Assumption |
+|---|---|---|
+| Railway Hobby | Web service, Postgres, Cron (outbox) | Small monthly credit; upgrade only if quotas are hit |
+| Resend (free) | Sign-in, follow confirmation and new-part mail | Daily cap on the free tier; stop fan-out near the cap rather than upgrading silently |
+| PostHog Cloud (free, optional) | Product analytics on landing, sign-in and creator pages | Off unless `NEXT_PUBLIC_POSTHOG_KEY` is set |
+| Meta oEmbed (optional) | Instagram titles and covers | Needs `INSTAGRAM_OEMBED_TOKEN`; otherwise creators type them in |
+| Object storage | Not used yet (cover upload is not built) | `S3_*` variables stay empty |
+
+No paid SDKs, no paid analytics, no LLM calls, and no video hosting.

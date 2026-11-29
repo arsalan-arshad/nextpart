@@ -63,7 +63,7 @@ Goal: viewers can follow a series by email (double opt-in, unsubscribe). Creator
 - [x] US-12: new-part emails for confirmed followers only; unsubscribe works; outbox or documented send path
 - [x] Privacy page updated to match real behaviour
 - [x] US-13: visitor cookie, daily-deduped page views, tracked part clicks, owner-only analytics UI + funnel math tests
-- [ ] Rate limits on follow, track, magic link, oEmbed
+- [x] Rate limits on follow, track, magic link, oEmbed
 - [x] Playwright or integration coverage for confirm/unsubscribe (tokens from DB, no real Resend in CI)
 
 ## M4 — Landing, polish, launch prep
@@ -73,12 +73,12 @@ Prompts: [prompts/08-landing-page.md](../prompts/08-landing-page.md), [prompts/0
 Goal: a public landing page, honest legal copy, a real open-source README, and a completed launch checklist for Arsalan to execute (you do not publish for him).
 
 - [x] US-14: landing page with clear CTA, not impersonating Meta
-- [x] Privacy and terms match ARCHITECTURE §8 (still need Arsalan's legal review and a contact email)
-- [ ] README complete (run locally, stack, licence, screenshots or a GIF if available)
+- [x] Privacy and terms match ARCHITECTURE §8 and the shipped behaviour (consistency check against the code on 29 Nov 2026; not legal advice)
+- [x] README complete (run locally, stack, licence, screenshots or a GIF if available)
 - [x] Footer credit, GitHub link, robots/sitemap
-- [ ] [LAUNCH.md](../LAUNCH.md) walked through; dogfood checklist for Pallet and Nana Dot left for Arsalan
-- [ ] Accessibility pass on landing, dashboard, and public series page
-- [ ] Cost check: still on free/hobby tiers; no accidental paid vendor
+- [x] [LAUNCH.md](../LAUNCH.md) walked through; dogfood checklist for Pallet and Nana Dot left for Arsalan
+- [x] Accessibility pass on landing, dashboard, and public series page (code-level review; no screen-reader run)
+- [x] Cost check: still on free/hobby tiers; no accidental paid vendor (see DEPLOY.md)
 
 ## After M4 (not in this kit's prompts)
 

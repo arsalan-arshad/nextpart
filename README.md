@@ -1,82 +1,84 @@
 # NextPart
 
-**Ordered series pages for multi-part Reels and Shorts.**
+[![Licence: AGPL-3.0-or-later](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue.svg)](LICENSE)
 
-Creators post Part 1, Part 2, Part 3. Viewers should not have to hunt the grid for the next one. NextPart gives you a public page like:
+**Ordered series pages for multi-part Reels, TikToks and YouTube Shorts.**
 
-`https://nextpart.arsalandev.studio/@handle/series-slug`
+Creators post Part 1, Part 2, Part 3. Viewers should not have to hunt the grid for the next one. NextPart gives each series a public page such as `https://nextpart.arsalandev.studio/@handle/series-slug`, a short link and a QR code. Parts stay in order, the viewer's device remembers where they left off, they can follow by email for new parts, and the creator sees a simple drop-off funnel.
 
-Parts stay in order, with covers, a short share link, a QR code, a "where I left off" reminder on that device, optional email alerts when a new part goes up, and a simple drop-off funnel for the creator.
+Hosted: [nextpart.arsalandev.studio](https://nextpart.arsalandev.studio) (short links on `np.arsalandev.studio`).
 
-Live (once deployed): [nextpart.arsalandev.studio](https://nextpart.arsalandev.studio) · short links on [np.arsalandev.studio](https://np.arsalandev.studio)
+<!-- SCREENSHOTS (placeholder, not captured yet): add docs/media/landing.png (landing page, 390px wide)
+     and docs/media/series.png (a public series page with "Continue from part N", 390px wide), then
+     replace this comment with: ![Series page](docs/media/series.png) -->
 
-> Instagram is not affiliated with this project. Instagram's native "Series" feature has only been reported as a limited test (US, Mexico, India). "Link a Reel" was removed on 28 October 2026. NextPart is a companion page for everyone else, and for cross-platform series (Instagram, TikTok, YouTube Shorts).
+> Not affiliated with Instagram, Meta, TikTok or YouTube. Instagram's native "Series" has only been reported as a limited test, and "Link a Reel" was removed on 28 October 2026. NextPart is a companion page for everyone else, and for series that span platforms.
 
-## Why it exists
+## What it is, and what it is not
 
-- **Link a Reel is gone** (removed 28 Oct 2026).
-- **Series is not globally available.** Creators in Pakistan, MENA and Europe often have no native playlist.
-- **Link-in-bio tools** are a pile of links, not an episode list.
+- It **is** a page that lists links **you paste**, in order, with a title and cover for each.
+- It **is not** a scraper, a video host or an importer. It never reads someone else's profile, and it never stores video. If oEmbed or Open Graph cannot fetch a title and cover, you type them in.
+- Instagram previews need a Meta developer token (`INSTAGRAM_OEMBED_TOKEN`); without it you enter the title and cover yourself. TikTok and YouTube work without one.
 
-The MVP is intentionally small: you paste **your own** links. We do not scrape Instagram or import someone else's grid. If oEmbed / Open Graph cannot fetch a title and cover, you type them in.
+## Features
 
-## Features (MVP)
+- Ordered series of Instagram, TikTok and YouTube Shorts links, with reorder, publish and unpublish
+- Public series and profile pages, short URL, QR code, and a caption / Story sticker kit
+- Viewer progress kept in the browser's `localStorage` (no viewer account)
+- Follow by email with double opt-in, one-click unsubscribe, and an email when a new part is added
+- Creator analytics: page views, unique visitors, clicks per part and drop-off, without storing IP addresses or emails
+- Magic-link sign-in with rate limits, no passwords
+- Optional PostHog product analytics on non-viewer pages (off unless a key is set)
 
-- Ordered series of Instagram, TikTok and YouTube Shorts links
-- Public page + short URL + QR + caption / Story sticker kit
-- Viewer progress in `localStorage` (no viewer account)
-- "Follow this series" by email (double opt-in; Telegram later)
-- Creator analytics: page views, clicks per part, drop-off
-- Open source, cheap to host (Railway + Postgres + Resend)
+Not built yet: cover upload, drag-and-drop reorder, Telegram alerts, localisation. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
-Next.js (App Router, TypeScript), Tailwind, shadcn/ui, PostgreSQL, Drizzle ORM, Auth.js magic links, Resend, hosted on Railway.
+Next.js 16 (App Router, TypeScript strict), React 19, Tailwind CSS 4, PostgreSQL with Drizzle ORM, Auth.js v5 magic links, Resend for email, Vitest and Playwright for tests, hosted on Railway. Domain logic lives in `src/modules/*` with no framework imports; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Docs and agent prompts
+## Run it locally
 
-This repo is built to be handed to Cursor (or similar) agents, one milestone at a time:
-
-- [AGENTS.md](AGENTS.md) — rules, conventions, definition of done
-- [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) — problem, scope, user stories
-- [docs/CONTEXT.md](docs/CONTEXT.md) — Instagram Series / Link a Reel background
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — data model, routes, analytics, privacy
-- [docs/ROADMAP.md](docs/ROADMAP.md) — M0–M4 checkboxes
-- [DEPLOY.md](DEPLOY.md) — Railway, DNS CNAMEs, env vars
-- [LAUNCH.md](LAUNCH.md) — GitHub, Product Hunt, Reddit, dogfood
-- [LICENSING.md](LICENSING.md) — AGPL-3.0 default, MIT alternative
-- [prompts/](prompts/) — copy-paste prompts `01`–`09`
-
-If you are a coding agent, read `AGENTS.md` first, then open the next unchecked prompt.
-
-## Local development
+Requirements: Node 22 (see `.nvmrc`), pnpm 10, PostgreSQL 16 (or `docker compose up -d`, see `compose.yaml`).
 
 ```bash
-# Node 22 LTS (see .nvmrc) and pnpm
 pnpm install
-cp .env.example .env.local
-# Set DATABASE_URL and AUTH_SECRET (see .env.example).
-# No Postgres handy? `docker compose up -d` starts one (see compose.yaml):
-#   DATABASE_URL=postgresql://nextpart:nextpart@localhost:5432/nextpart
+cp .env.example .env.local     # set DATABASE_URL and AUTH_SECRET (openssl rand -base64 32)
 pnpm db:migrate
+pnpm db:seed                   # optional, dev only: two creators with draft series
 pnpm dev
 ```
 
+Without `RESEND_API_KEY`, sign-in and follow emails are printed to the server console, so you can click the link from the terminal.
+
 | Command | What it does |
 |---|---|
-| `pnpm dev` / `pnpm build` / `pnpm start` | Next.js dev server, production build, production server |
-| `pnpm lint` / `pnpm typecheck` / `pnpm test` | ESLint, `tsc --noEmit`, Vitest |
+| `pnpm dev` / `pnpm build` / `pnpm start` | Dev server, production build, production server |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | ESLint, `tsc --noEmit`, Vitest (database tests run when `TEST_DATABASE_URL` is set) |
 | `pnpm format` / `pnpm format:check` | Prettier |
 | `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:studio` | Drizzle: generate SQL, apply it, browse data |
 | `pnpm test:e2e` | Playwright against a production build; needs a migrated `DATABASE_URL` (`PW_CHANNEL=chrome` uses system Chrome) |
-| `pnpm db:seed` | Dev-only: two dogfood creators with draft placeholder series (refuses to run against production) |
+| `pnpm db:seed` | Dev-only seed data (refuses to run against production) |
 
-Production hosting and DNS: [DEPLOY.md](DEPLOY.md).
+## Deploy
+
+Railway (web + Postgres + a cron for the email outbox), two hostnames on one service. Steps, environment variables, DNS and cost notes are in [DEPLOY.md](DEPLOY.md).
+
+## Privacy
+
+No viewer accounts, no IP or email in the analytics tables, one first-party anonymous cookie, progress stays on the viewer's device. Details in the in-app [privacy page](app/(marketing)/privacy/page.tsx) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Contributing and docs
+
+The repo is built in small milestones from the prompts in [prompts/](prompts/). Read [AGENTS.md](AGENTS.md) first (rules, conventions, definition of done).
+
+- [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) problem, scope, user stories
+- [docs/CONTEXT.md](docs/CONTEXT.md) Instagram Series / Link a Reel background
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) data model, routes, analytics, privacy
+- [docs/ROADMAP.md](docs/ROADMAP.md) milestones
+- [LAUNCH.md](LAUNCH.md) launch checklist, [LICENSING.md](LICENSING.md) licence notes
+
+Outside pull requests are not being merged yet while the licence terms for contributions are decided (see LICENSING.md); issues are welcome.
 
 ## Licence
 
-[AGPL-3.0-or-later](LICENSE). Copyright (c) 2026 Arsalan. See [LICENSING.md](LICENSING.md) if you are considering the MIT alternative or a later merge into CreatorOps.
-
-## Status
-
-Starter kit and specification: **28 November 2026**. The application itself is built by walking `prompts/01` through `prompts/09`.
+[AGPL-3.0-or-later](LICENSE). Copyright (c) 2026 Arsalan ([arsalandev.studio](https://arsalandev.studio)).
