@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ContactLine } from "@/components/contact-line";
-import { brand } from "@/src/config/brand";
 
 export const metadata: Metadata = { title: "Privacy" };
 
@@ -10,10 +9,7 @@ export default function PrivacyPage() {
   return (
     <article className="space-y-3 leading-relaxed">
       <h1 className="text-3xl font-semibold">Privacy</h1>
-      <p className="rounded-md border border-border bg-muted p-3 text-sm">
-        This is a plain-language description of what {brand.name} does with data. It has not yet
-        been reviewed by a lawyer.
-      </p>
+      <p className="text-sm text-muted-foreground">Last updated 29 November 2026.</p>
 
       <h2 className={H2}>If you watch a series (no account)</h2>
       <ul className="list-disc space-y-2 pl-6">

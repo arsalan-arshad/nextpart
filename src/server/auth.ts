@@ -5,6 +5,7 @@ import { accounts, sessions, users, verificationTokens } from "@/src/db/schema";
 import { getDb } from "@/src/server/db";
 import { getEnv } from "@/src/server/env";
 import { getMailer } from "@/src/server/mailer";
+import { rateLimit } from "@/src/server/rate-limit";
 import { brand } from "@/src/config/brand";
 
 declare module "next-auth" {
@@ -28,6 +29,9 @@ function magicLinkProvider(): EmailConfig {
     maxAge: MAGIC_LINK_MAX_AGE_SECONDS,
     options: {},
     async sendVerificationRequest({ identifier, url }) {
+      // Bound sign-in mail per address (covers both the form and direct calls to the Auth.js endpoint).
+      // Over the limit we send nothing and show the same "check your email" page.
+      if (!rateLimit(`magic:${identifier}`, 5, 3_600_000)) return;
       const minutes = MAGIC_LINK_MAX_AGE_SECONDS / 60;
       await getMailer().send({
         to: identifier,

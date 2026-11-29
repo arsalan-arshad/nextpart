@@ -2,18 +2,22 @@
 
 Agents prepare everything on this list. **Arsalan** does the public steps (GitHub visibility, Product Hunt, Reddit, Instagram posts, DNS if not already done). Do not publish, post, or email an audience on his behalf.
 
+**Status legend.** `[x] (verified …)` = checked by the agent against the code or repo. Everything still unchecked needs Arsalan: it needs production, a mailbox, a phone, or a public post. Paste-ready text is in [docs/launch-drafts.md](docs/launch-drafts.md) and has **not** been posted.
+
+Needs the deployed app (his): custom domains, magic-link on the production origin, confirm/unsubscribe mail to his mailbox, then dogfood (section 1).
+
 Date of first intended launch: after M4 is green and at least one real series is live.
 
 ## 0. Product is actually ready
 
-- [ ] M0–M4 acceptance criteria in `docs/ROADMAP.md` are checked off
-- [ ] `pnpm lint && pnpm typecheck && pnpm test && pnpm build` pass
-- [ ] Privacy and terms match what the app does (localStorage progress, double opt-in, no IP in Postgres, no Meta partnership claim)
-- [ ] Landing page does not impersonate Instagram / Meta
+- [x] M0–M4 acceptance criteria in `docs/ROADMAP.md` are checked off (verified 29 Nov 2026; the only open items are his, below)
+- [x] `pnpm lint && pnpm typecheck && pnpm test && pnpm build` pass (verified 29 Nov 2026)
+- [x] Privacy and terms match what the app does (localStorage progress, double opt-in, no IP in Postgres, no Meta partnership claim) (verified 29 Nov 2026 by reading the pages against the code; this is a consistency check, not legal advice)
+- [x] Landing page does not impersonate Instagram / Meta (verified 29 Nov 2026)
 - [ ] Custom domains work: `https://nextpart.arsalandev.studio` and `https://np.arsalandev.studio`
 - [ ] Magic-link sign-in works on the production origin (not only `*.up.railway.app`)
 - [ ] Follow confirm + unsubscribe mail deliver to a mailbox he controls
-- [ ] Unpublished series 404; only pasted, allowlisted URLs can be saved
+- [x] Unpublished series 404; only pasted, allowlisted URLs can be saved (verified by tests, 29 Nov 2026)
 
 ## 1. Dogfood (do this first, quietly)
 
@@ -31,9 +35,9 @@ Fix anything embarrassing before section 3.
 
 ## 2. GitHub (open source)
 
-- [ ] Repo is tidy: no `.env`, no production dumps, no accidental tokens in history (`gitleaks` or a manual search)
-- [ ] `LICENSE` is AGPL-3.0-or-later (or MIT, if he chose the alternative in `LICENSING.md` before accepting contributions)
-- [ ] `README.md` has what it is, screenshots or a short GIF, local run steps, stack, licence badge
+- [x] Repo is tidy: no `.env`, no production dumps, no accidental tokens in history (`gitleaks` or a manual search) (manual search of tree and history, 29 Nov 2026; `gitleaks` not run)
+- [x] `LICENSE` is AGPL-3.0-or-later (or MIT, if he chose the alternative in `LICENSING.md` before accepting contributions) (verified 29 Nov 2026)
+- [x] `README.md` has what it is, screenshots or a short GIF, local run steps, stack, licence badge (29 Nov 2026; screenshots are a marked placeholder, see README)
 - [ ] Topics/tags: `instagram`, `creators`, `nextjs`, `open-source`, `reels`, `tiktok`, `youtube-shorts`
 - [ ] Decide public vs private: go **public** the day he is willing to have traffic, not before dogfood
 - [ ] If he wants later relicensing into CreatorOps, **do not merge outside PRs** until `LICENSING.md` (contributor terms) is decided
@@ -42,7 +46,7 @@ Fix anything embarrassing before section 3.
 ## 3. Product Hunt
 
 - [ ] Hunt prepared: name **NextPart**, tagline in the 60-character spirit of "Ordered series pages for multi-part Reels and Shorts"
-- [ ] First comment written (problem: Link a Reel removed 28 Oct 2026; Series not in PK/MENA/EU; this is the companion page; not affiliated with Meta)
+- [ ] First comment drafted in `docs/launch-drafts.md`, to post himself (problem: Link a Reel removed 28 Oct 2026; Series not in PK/MENA/EU; this is the companion page; not affiliated with Meta)
 - [ ] Gallery: landing, public series page on a phone frame, dashboard analytics, QR/share kit
 - [ ] Thumbnail: simple, readable at small size, no Instagram logo used as if it were a partner mark
 - [ ] Schedule a Tuesday–Thursday US morning if he cares about ranking; otherwise ship when dogfood is done

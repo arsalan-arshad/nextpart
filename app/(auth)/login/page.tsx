@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { headers } from "next/headers";
 import { signIn } from "@/src/server/auth";
+import { rateLimit } from "@/src/server/rate-limit";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -13,6 +15,10 @@ async function requestLink(formData: FormData) {
   "use server";
   const email = z.string().trim().email().safeParse(formData.get("email"));
   if (!email.success) redirect("/login?error=email");
+  // The proxy appends the real client address last; the IP is an in-memory key only.
+  const forwarded = (await headers()).get("x-forwarded-for") ?? "unknown";
+  const ip = forwarded.split(",").at(-1)?.trim() ?? "unknown";
+  if (!rateLimit(`magic-ip:${ip}`, 20, 3_600_000)) redirect("/login?error=limited");
   await signIn("email", { email: email.data, redirectTo: "/dashboard" });
 }
 

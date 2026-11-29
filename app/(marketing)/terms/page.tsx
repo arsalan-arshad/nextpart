@@ -10,10 +10,7 @@ export default function TermsPage() {
   return (
     <article className="space-y-3 leading-relaxed">
       <h1 className="text-3xl font-semibold">Terms</h1>
-      <p className="rounded-md border border-border bg-muted p-3 text-sm">
-        Short, plain terms for an early-stage free service. They have not yet been reviewed by a
-        lawyer.
-      </p>
+      <p className="text-sm text-muted-foreground">Last updated 29 November 2026.</p>
 
       <h2 className={H2}>Using {brand.name}</h2>
       <ul className="list-disc space-y-2 pl-6">
