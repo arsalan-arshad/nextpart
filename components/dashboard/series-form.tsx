@@ -90,7 +90,7 @@ export function SeriesForm({ series }: Props) {
           defaultValue={series?.coverUrl ?? ""}
         />
         <p className="text-xs text-muted-foreground">
-          Paste an image link. Uploads aren&apos;t enabled yet.
+          Leave empty to use the first part&apos;s cover, or paste an image link.
         </p>
       </div>
       <FormMessage error={state.error} ok={state.ok} />
