@@ -18,7 +18,8 @@ const DEFAULT_GITHUB_URL = "https://github.com/arsalan-arshad/nextpart";
 
 /** Public source repository. Override with NEXT_PUBLIC_GITHUB_URL if it moves. */
 export function githubUrl(): string {
-  return process.env.NEXT_PUBLIC_GITHUB_URL || DEFAULT_GITHUB_URL;
+  const v = process.env.NEXT_PUBLIC_GITHUB_URL?.trim();
+  return v && /^https?:\/\/\S+$/.test(v) ? v : DEFAULT_GITHUB_URL;
 }
 
 /**
@@ -26,7 +27,7 @@ export function githubUrl(): string {
  * empty the legal pages fall back to the GitHub issues page instead of inventing an inbox.
  */
 export function contactEmail(): string | null {
-  return process.env.NEXT_PUBLIC_CONTACT_EMAIL || null;
+  return normalizeContactEmail(process.env.NEXT_PUBLIC_CONTACT_EMAIL);
 }
 
 const DEFAULT_ORIGIN = "http://localhost:3000";
@@ -50,4 +51,17 @@ export function profileUrl(handle: string): string {
 
 export function shortUrl(code: string): string {
   return buildShortUrl(shortOrigin(), code);
+}
+
+/**
+ * Accepts `a@b.co`, `"Name <a@b.co>"` and `Name <a@b.co>`; returns the bare address
+ * or null when nothing usable is found.
+ */
+export function normalizeContactEmail(raw: string | undefined | null): string | null {
+  if (!raw) return null;
+  let v = raw.trim().replace(/^["']|["']$/g, "");
+  const angle = v.match(/<([^<>]+)>/);
+  if (angle) v = angle[1]!;
+  v = v.trim();
+  return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v) ? v : null;
 }

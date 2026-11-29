@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { appOrigin, brand, profileUrl, seriesUrl, shortOrigin, shortUrl } from "@/src/config/brand";
+import {
+  appOrigin,
+  brand,
+  normalizeContactEmail,
+  profileUrl,
+  seriesUrl,
+  shortOrigin,
+  shortUrl,
+} from "@/src/config/brand";
 import { buildSeriesUrl, buildShortUrl } from "@/src/lib/urls";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -33,5 +41,18 @@ describe("url builders", () => {
   it("do not read env", () => {
     expect(buildSeriesUrl("https://x.test", "h", "s")).toBe("https://x.test/@h/s");
     expect(buildShortUrl("https://y.test/", "abc")).toBe("https://y.test/abc");
+  });
+});
+
+describe("normalizeContactEmail", () => {
+  it("extracts the address from a display-name form", () => {
+    expect(normalizeContactEmail('"Contact Arsalan Studio <contact@arsalandev.studio>"')).toBe(
+      "contact@arsalandev.studio",
+    );
+    expect(normalizeContactEmail("contact@arsalandev.studio")).toBe("contact@arsalandev.studio");
+  });
+  it("rejects junk", () => {
+    expect(normalizeContactEmail("not an email")).toBeNull();
+    expect(normalizeContactEmail("")).toBeNull();
   });
 });
