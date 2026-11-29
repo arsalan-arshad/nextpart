@@ -70,3 +70,16 @@ describe("parseEnv", () => {
     expect(ok.NODE_ENV).toBe("production");
   });
 });
+
+describe("display-only public values", () => {
+  it("ignores a malformed contact email and github url instead of throwing", () => {
+    const parsed = parseEnv({
+      DATABASE_URL: "postgres://u:p@localhost:5432/d",
+      AUTH_SECRET: "x".repeat(32),
+      NEXT_PUBLIC_CONTACT_EMAIL: "not an email",
+      NEXT_PUBLIC_GITHUB_URL: "github.com/x",
+    });
+    expect(parsed.NEXT_PUBLIC_CONTACT_EMAIL).toBeUndefined();
+    expect(parsed.NEXT_PUBLIC_GITHUB_URL).toBeUndefined();
+  });
+});

@@ -8,6 +8,12 @@ import { z } from "zod";
 const emptyToUndefined = (value: unknown): unknown =>
   typeof value === "string" && value.trim() === "" ? undefined : value;
 
+function lenient(v: unknown, schema: z.ZodType): unknown {
+  const value = typeof v === "string" ? v.trim() : v;
+  if (value === "" || value === undefined) return undefined;
+  return schema.safeParse(value).success ? value : undefined;
+}
+
 const optionalString = z.preprocess(emptyToUndefined, z.string().min(1).optional());
 const optionalUrl = z.preprocess(emptyToUndefined, z.url().optional());
 
@@ -16,8 +22,9 @@ export const envObject = z.object({
 
   NEXT_PUBLIC_APP_URL: z.preprocess(emptyToUndefined, z.url().default("http://localhost:3000")),
   NEXT_PUBLIC_SHORT_URL: z.preprocess(emptyToUndefined, z.url().default("http://localhost:3000")),
-  NEXT_PUBLIC_GITHUB_URL: z.preprocess(emptyToUndefined, z.url().optional()),
-  NEXT_PUBLIC_CONTACT_EMAIL: z.preprocess(emptyToUndefined, z.email().optional()),
+  // Display-only values: a malformed one is ignored (default/fallback used), never fatal.
+  NEXT_PUBLIC_GITHUB_URL: z.preprocess((v) => lenient(v, z.url()), z.url().optional()),
+  NEXT_PUBLIC_CONTACT_EMAIL: z.preprocess((v) => lenient(v, z.email()), z.email().optional()),
   // Product analytics for the site owner (PostHog). Both optional; unset = analytics off.
   NEXT_PUBLIC_POSTHOG_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   NEXT_PUBLIC_POSTHOG_HOST: z.preprocess(
