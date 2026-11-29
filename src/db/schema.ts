@@ -212,6 +212,25 @@ export const loginEvents = pgTable(
   (t) => [index("login_events_user_time_idx").on(t.userId, t.occurredAt)],
 );
 
+/* ------------------------------- image_uploads ------------------------------ */
+
+/**
+ * Images a creator uploaded from their device. Lets us delete an upload that was replaced before
+ * it was saved, and sweep ones that were never saved. One row per stored file (files are named
+ * by their content, so the same picture uploaded twice is one file).
+ */
+export const imageUploads = pgTable(
+  "image_uploads",
+  {
+    key: text("key").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    uploadedAt: timestamp("uploaded_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("image_uploads_time_idx").on(t.uploadedAt)],
+);
+
 /* ------------------------------- email_outbox ------------------------------- */
 
 export const emailOutbox = pgTable(

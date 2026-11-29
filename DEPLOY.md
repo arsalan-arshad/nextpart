@@ -215,7 +215,7 @@ Instagram thumbnail links are temporary. With the `S3_*` variables set, a thumbn
    - `S3_REGION=auto`
 5. Redeploy. To move thumbnails that already exist, run `pnpm thumbs:cache` once with the same variables in your local `.env.local`.
 
-Creators can also upload a cover for a part (the dashboard shows the button for Instagram parts, and for any part whose preview failed). Uploads are checked by content (JPEG, PNG or WebP, up to 6 MB, shrunk to at most 1280 px), re-encoded to WebP (this removes location and camera data) and limited to 30 per creator per hour. They need the same `S3_*` variables; without them the button reports that uploads are not set up.
+Creators can also upload a cover for a part (the dashboard shows the button for Instagram parts, and for any part whose preview failed). Uploads are checked by content (JPEG, PNG, WebP or iPhone HEIC, up to 6 MB, shrunk to at most 1280 px), re-encoded to WebP (this removes location and camera data) and limited to 30 per creator per hour. They need the same `S3_*` variables; without them the button reports that uploads are not set up.
 
 Only https image links on public addresses are copied (no redirects, 2.5 MB cap, JPEG/PNG/WebP/GIF). Files are stored by content hash, so duplicates cost nothing.
 
@@ -240,6 +240,13 @@ Restoring a suspended account un-hides all of its series, including any hidden i
 ### Verification requests
 
 Creators can ask for a Verified badge from their dashboard. Each request shows a code like `nextpart-k3m9qx`. In `/admin/verifications`, open the creator's profile link, check the code is in the bio, then approve or reject.
+
+### Cleaning up replaced and abandoned uploads
+
+- Replacing or clearing a cover, or deleting a part or series, removes the old file from the bucket when nothing else uses it.
+- If a creator uploads a picture and then picks another before saving, the first one is deleted right away.
+- Pictures uploaded and never saved are removed by a sweep that runs about once an hour inside the existing outbox cron call (`/api/internal/send-outbox`, response field `sweptUploads`). It only deletes uploads older than 24 hours that no series or part uses. No extra Railway service is needed.
+- iPhone HEIC photos are converted to WebP on upload (limit: 6 MB file, about 40 megapixels).
 
 ## Visitor analytics and places
 

@@ -13,6 +13,7 @@ export function ThumbnailUpload({
   label?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const last = useRef<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,12 +28,15 @@ export function ThumbnailUpload({
     try {
       const body = new FormData();
       body.set("file", file);
+      // Lets the server delete the picture we uploaded just before this one (if it was never saved).
+      if (last.current) body.set("replaces", last.current);
       const res = await fetch("/api/dashboard/upload-thumbnail", { method: "POST", body });
       const data = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
       if (!res.ok || !data.url) {
         setError(`${file.name}: ${data.message ?? messageForStatus(res.status)}`);
         return;
       }
+      last.current = data.url;
       onUploaded(data.url);
     } catch {
       setError(`${file.name}: ${uploadMessages.network}`);
@@ -47,7 +51,7 @@ export function ThumbnailUpload({
       <input
         ref={input}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
         className="sr-only"
         aria-label={label}
         tabIndex={-1}
@@ -65,7 +69,7 @@ export function ThumbnailUpload({
       >
         {busy ? "Uploading…" : label}
       </Button>
-      <p className="text-xs text-muted-foreground">JPEG, PNG or WebP, up to {MAX_UPLOAD_MB} MB.</p>
+      <p className="text-xs text-muted-foreground">JPEG, PNG, WebP or iPhone HEIC, up to {MAX_UPLOAD_MB} MB.</p>
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}
