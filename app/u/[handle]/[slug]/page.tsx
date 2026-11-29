@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { cache } from "react";
 import { Cover } from "@/components/series/cover";
 import { ContinueBanner, WatchLink } from "@/components/series/progress";
 import { FollowForm } from "@/components/series/follow-form";
 import { SiteCredit } from "@/components/series/site-credit";
 import { seriesUrl } from "@/src/config/brand";
+import { parseVisitorId, VISITOR_COOKIE } from "@/src/lib/visitor";
+import { recordPageView } from "@/src/server/analytics-repository";
 import { getPublishedSeries } from "@/src/server/series-repository";
 
 // Drafts and unknown slugs are a plain 404 (no "this is a draft" leak).
@@ -55,6 +59,19 @@ export default async function SeriesPage({
   const data = await load(params);
   const { follow } = await searchParams;
   if (!data) notFound();
+
+  // One page_view per visitor per UTC day; runs after the response and can never break it.
+  const visitorId = parseVisitorId((await cookies()).get(VISITOR_COOKIE)?.value);
+  const referrer = (await headers()).get("referer");
+  if (visitorId) {
+    after(async () => {
+      try {
+        await recordPageView({ seriesId: data.id, visitorId, referrer });
+      } catch (error) {
+        console.error("analytics: page_view failed", error);
+      }
+    });
+  }
 
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:px-6">
