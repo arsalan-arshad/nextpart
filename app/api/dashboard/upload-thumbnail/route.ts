@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import sharp from "sharp";
-import { MAX_UPLOAD_BYTES, sniffImageType } from "@/src/modules/media";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, sniffImageType } from "@/src/modules/media";
 import { auth } from "@/src/server/auth";
 import { rateLimit } from "@/src/server/rate-limit";
 import { storageConfigured, storeUploadedImage } from "@/src/server/thumb-cache";
@@ -28,14 +28,14 @@ export async function POST(request: Request) {
 
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > MAX_UPLOAD_BYTES + 64 * 1024) {
-    return fail(413, "TOO_LARGE", "That image is over 2 MB. Choose a smaller one.");
+    return fail(413, "TOO_LARGE", `That image is over ${MAX_UPLOAD_MB} MB. Choose a smaller one.`);
   }
 
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) return fail(400, "BAD_REQUEST", "Choose an image to upload.");
   if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
-    return fail(413, "TOO_LARGE", "That image is over 2 MB. Choose a smaller one.");
+    return fail(413, "TOO_LARGE", `That image is over ${MAX_UPLOAD_MB} MB. Choose a smaller one.`);
   }
 
   const input = Buffer.from(await file.arrayBuffer());
