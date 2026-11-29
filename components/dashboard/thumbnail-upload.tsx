@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { MAX_UPLOAD_MB } from "@/src/modules/media";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, messageForStatus, uploadMessages } from "@/src/modules/media";
 
 /** Uploads a cover image and hands back its permanent link. */
 export function ThumbnailUpload({
@@ -17,20 +17,25 @@ export function ThumbnailUpload({
   const [error, setError] = useState<string | null>(null);
 
   async function send(file: File) {
-    setBusy(true);
     setError(null);
+    // Obvious problems are reported instantly; the server still checks everything again.
+    if (file.size === 0) return setError(`${file.name}: ${uploadMessages.empty}`);
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return setError(`${file.name}: ${uploadMessages.tooLarge(file.size)}`);
+    }
+    setBusy(true);
     try {
       const body = new FormData();
       body.set("file", file);
       const res = await fetch("/api/dashboard/upload-thumbnail", { method: "POST", body });
       const data = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
       if (!res.ok || !data.url) {
-        setError(data.message ?? "Upload failed. Try again.");
+        setError(`${file.name}: ${data.message ?? messageForStatus(res.status)}`);
         return;
       }
       onUploaded(data.url);
     } catch {
-      setError("Upload failed. Check your connection and try again.");
+      setError(`${file.name}: ${uploadMessages.network}`);
     } finally {
       setBusy(false);
       if (input.current) input.current.value = "";
