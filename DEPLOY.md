@@ -13,7 +13,7 @@ Arsalan owns the Railway account and the `arsalandev.studio` DNS. Agents prepare
 - A Railway project on his existing account (Hobby is enough)
 - Access to DNS for `arsalandev.studio` (registrar or wherever the zone is hosted)
 - A Resend account on the free tier, with `arsalandev.studio` verified (SPF, DKIM, and a basic DMARC record)
-- Optional: a Cloudflare R2 bucket (or other S3-compatible store) for cover uploads
+- Optional: a Cloudflare R2 bucket (or other S3-compatible store) for caching part thumbnails
 
 Local preview does not need custom domains: `http://localhost:3000` for both app and short URL is fine.
 
@@ -70,7 +70,7 @@ NEXT_PUBLIC_GITHUB_URL=       # footer link; defaults to https://github.com/arsa
 NEXT_PUBLIC_POSTHOG_KEY=      # optional, see PostHog below; empty keeps analytics off
 NEXT_PUBLIC_POSTHOG_HOST=     # optional, e.g. https://eu.i.posthog.com
 
-# Optional cover uploads (Cloudflare R2 or S3-compatible)
+# Optional thumbnail storage (Cloudflare R2 or S3-compatible), see the end of this file
 S3_ENDPOINT=
 S3_BUCKET=
 S3_ACCESS_KEY_ID=
@@ -134,7 +134,7 @@ Expect HTTP 200 on `/` for the primary host, and a 302 from `https://np.arsaland
 
 ## 6. Optional object storage
 
-Cover uploads are optional. Without S3 env, the app must still accept a **pasted image URL** or a fetched oEmbed/OG thumbnail.
+Thumbnail storage is optional. Without S3 env, the app keeps the original thumbnail link (pasted image URL or fetched oEmbed/OG thumbnail).
 
 Cloudflare R2 free tier is the preferred option (S3 API, no egress fees on R2's own terms). Create a bucket, an API token, and a public development URL or custom domain, then fill the `S3_*` variables. If you expose the bucket publicly, restrict it to image objects and do not allow listing.
 
@@ -194,7 +194,7 @@ Unsubscribe links are signed with `AUTH_SECRET`; **rotating `AUTH_SECRET` invali
 | Resend (free) | Sign-in, follow confirmation and new-part mail | Daily cap on the free tier; stop fan-out near the cap rather than upgrading silently |
 | PostHog Cloud (free, optional) | Product analytics on landing, sign-in and creator pages | Off unless `NEXT_PUBLIC_POSTHOG_KEY` is set |
 | Meta oEmbed (optional) | Instagram titles and covers | Needs `INSTAGRAM_OEMBED_TOKEN`; otherwise creators type them in |
-| Object storage | Not used yet (cover upload is not built) | `S3_*` variables stay empty |
+| Cloudflare R2 (optional) | Copies part thumbnails so Instagram CDN links cannot expire | Free tier (10 GB, no egress fees); leave `S3_*` empty to skip |
 
 No paid SDKs, no paid analytics, no LLM calls, and no video hosting.
 
@@ -207,3 +207,20 @@ Anyone can report a series or account from its public page (`/report`). Reports 
 3. Open `/admin/login`. Sign-in is limited to 8 attempts per 15 minutes per address.
 
 Restoring a suspended account un-hides all of its series, including any hidden individually before.
+
+## Thumbnail storage (Cloudflare R2, optional)
+
+Instagram thumbnail links are temporary. With the `S3_*` variables set, a thumbnail is copied into your bucket when a part is saved, and the page uses the permanent link. Without them everything still works and the original link is kept.
+
+1. Cloudflare dashboard, R2: create a bucket (for example `nextpart-media`).
+2. Make it publicly readable: connect a custom domain such as `media.arsalandev.studio` (recommended), or enable the `r2.dev` URL for testing.
+3. R2, Manage API tokens: create a token with **Object Read & Write** limited to that bucket.
+4. In Railway set:
+   - `S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`
+   - `S3_BUCKET=nextpart-media`
+   - `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` from the token
+   - `S3_PUBLIC_URL=https://media.arsalandev.studio` (no trailing slash)
+   - `S3_REGION=auto`
+5. Redeploy. To move thumbnails that already exist, run `pnpm thumbs:cache` once with the same variables in your local `.env.local`.
+
+Only https image links on public addresses are copied (no redirects, 2.5 MB cap, JPEG/PNG/WebP/GIF). Files are stored by content hash, so duplicates cost nothing.

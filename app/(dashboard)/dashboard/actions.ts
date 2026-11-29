@@ -6,6 +6,7 @@ import { z } from "zod";
 import { looksLikeImageUrl, SeriesError, suggestSlug } from "@/src/modules/series";
 import { auth } from "@/src/server/auth";
 import * as repo from "@/src/server/series-repository";
+import { cacheThumbnail } from "@/src/server/thumb-cache";
 
 export interface FormState {
   error?: string;
@@ -167,13 +168,14 @@ export async function addPartAction(_prev: FormState, formData: FormData): Promi
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   const d = parsed.data;
   if (!d.title) return { error: "Add a title for this part (the preview couldn't supply one)." };
+  const thumbnailUrl = await cacheThumbnail(d.thumbnailUrl);
   try {
     await repo.addPart(userId, d.seriesId, {
       url: d.url,
       title: d.title,
-      thumbnailUrl: d.thumbnailUrl,
+      thumbnailUrl,
       // A cover is "fetched" only if the preview supplied it; a hand-pasted one is "url".
-      thumbnailSource: d.thumbnailUrl
+      thumbnailSource: thumbnailUrl
         ? d.thumbnailSource === "none"
           ? "url"
           : d.thumbnailSource
@@ -202,9 +204,10 @@ export async function updatePartAction(_prev: FormState, formData: FormData): Pr
     const existing = (await repo.listParts(d.seriesId)).find((p) => p.id === d.partId);
     // Keep "fetched" provenance when the cover link wasn't touched.
     const unchanged = existing && existing.thumbnailUrl === d.thumbnailUrl;
+    const thumbnailUrl = unchanged ? d.thumbnailUrl : await cacheThumbnail(d.thumbnailUrl);
     await repo.updatePart(userId, d.partId, {
       title: d.title,
-      thumbnailUrl: d.thumbnailUrl,
+      thumbnailUrl,
       ...(unchanged ? {} : { thumbnailSource: d.thumbnailUrl ? "url" : "none" }),
     });
   } catch (error) {
