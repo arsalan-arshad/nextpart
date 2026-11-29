@@ -8,6 +8,7 @@ import { ContinueBanner, WatchLink } from "@/components/series/progress";
 import { FollowForm } from "@/components/series/follow-form";
 import { SiteCredit } from "@/components/series/site-credit";
 import { seriesUrl } from "@/src/config/brand";
+import { pickCover } from "@/src/modules/series/cover";
 import { parseVisitorId, VISITOR_COOKIE } from "@/src/lib/visitor";
 import { recordPageView } from "@/src/server/analytics-repository";
 import { getPublishedSeries } from "@/src/server/series-repository";
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const data = await load(params);
   if (!data) return { title: "Not found", robots: { index: false } };
   const url = seriesUrl(data.ownerHandle, data.slug);
-  const image = data.coverUrl ?? data.parts.find((p) => p.thumbnailUrl)?.thumbnailUrl ?? null;
+  const image = pickCover(data.coverUrl, data.parts.find((p) => p.thumbnailUrl)?.thumbnailUrl);
   const description = data.description ?? `${data.parts.length} parts, in order.`;
   return {
     title: data.title,
@@ -73,10 +74,12 @@ export default async function SeriesPage({
     });
   }
 
+  const cover = pickCover(data.coverUrl, data.parts[0]?.thumbnailUrl);
+
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:px-6">
       <header className="space-y-3">
-        {data.coverUrl && <Cover src={data.coverUrl} label="" className="aspect-video w-full" />}
+        {cover && <Cover src={cover} label="" className="aspect-video w-full" />}
         <p className="text-sm text-muted-foreground">
           <a href={`/@${data.ownerHandle}`} className="underline">
             @{data.ownerHandle}

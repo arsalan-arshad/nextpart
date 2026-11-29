@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { SeriesError, suggestSlug } from "@/src/modules/series";
+import { looksLikeImageUrl, SeriesError, suggestSlug } from "@/src/modules/series";
 import { auth } from "@/src/server/auth";
 import * as repo from "@/src/server/series-repository";
 
@@ -64,7 +64,10 @@ const seriesFields = z.object({
   title: text(120).min(1, "Give the series a title."),
   slug: text(60),
   description: text(1000).transform((v) => v || null),
-  coverUrl: optionalHttpsUrl,
+  coverUrl: optionalHttpsUrl.refine(
+    (v) => v === null || looksLikeImageUrl(v),
+    "That link is a post page, not an image. Leave it empty to use the first part's thumbnail.",
+  ),
 });
 
 export async function createSeriesAction(_prev: FormState, formData: FormData): Promise<FormState> {

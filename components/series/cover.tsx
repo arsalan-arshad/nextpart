@@ -1,7 +1,14 @@
+"use client";
+
 /* eslint-disable @next/next/no-img-element -- covers are creator-supplied external URLs */
+import { useState } from "react";
+import { looksLikeImageUrl } from "@/src/modules/series/cover";
 import { cn } from "@/src/lib/utils";
 
-/** Cover image with a neutral placeholder so a missing cover never breaks the layout. */
+/**
+ * Cover image with a neutral placeholder. A missing, non-image or failing URL falls back
+ * to the placeholder instead of showing a broken-image icon.
+ */
 export function Cover({
   src,
   label,
@@ -11,6 +18,8 @@ export function Cover({
   label: string;
   className?: string;
 }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const usable = src && looksLikeImageUrl(src) && failedSrc !== src ? src : null;
   return (
     <div
       className={cn(
@@ -18,12 +27,13 @@ export function Cover({
         className,
       )}
     >
-      {src ? (
+      {usable ? (
         <img
-          src={src}
+          src={usable}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
+          onError={() => setFailedSrc(usable)}
           className="h-full w-full object-cover"
         />
       ) : (
