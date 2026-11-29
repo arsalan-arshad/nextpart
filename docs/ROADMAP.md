@@ -47,7 +47,7 @@ Goal: a published series is viewable at `/@handle/slug`, resumes progress on a d
 - [x] Optional simple `/@handle` index of published series
 - [x] US-08: localStorage progress + continue CTA
 - [x] US-09: `np…/{short_code}` 302 to canonical URL; unpublished/unknown → 404
-- [ ] US-10: share dashboard with canonical URL, short URL, QR download, caption snippet, "Next part →" sticker image
+- [x] US-10: share dashboard with canonical URL, short URL, QR download, caption snippet, "Next part →" sticker image
 - [x] Open Graph tags on the series page
 - [x] Playwright coverage for public page, 404s, and short-link redirect
 - [x] Tracked part redirect (`/api/r/:partId`): redirects to the real video URL now; click recording is added in M3 (prompt 07)

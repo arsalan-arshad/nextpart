@@ -43,6 +43,7 @@ test("short link redirects to the series; draft and unknown codes 404", async ({
   const res = await request.get(`/s/${fx.shortCode}`, { maxRedirects: 0 });
   expect(res.status()).toBe(302);
   expect(res.headers().location).toContain(`/@${fx.handle}/${fx.publishedSlug}`);
+  expect((await request.get(`/s/${fx.draftShortCode}`, { maxRedirects: 0 })).status()).toBe(404);
   expect((await request.get("/s/zzzzzzzz", { maxRedirects: 0 })).status()).toBe(404);
 });
 

@@ -109,6 +109,11 @@ export default async function EditSeriesPage({
             </p>
           </div>
         )}
+        <p className="text-sm">
+          <Link href={`/dashboard/series/${series.id}/share`} className="underline">
+            Share kit: links, QR, caption and sticker
+          </Link>
+        </p>
         <div className="flex flex-wrap gap-2">
           {series.isPublished ? (
             <form action={unpublishAction}>
