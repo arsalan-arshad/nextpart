@@ -30,8 +30,11 @@ Hosted: [nextpart.arsalandev.studio](https://nextpart.arsalandev.studio) (short 
 - Creator analytics: page views, unique visitors, clicks per part and drop-off, without storing IP addresses or emails
 - Magic-link sign-in with rate limits, no passwords
 - Optional PostHog product analytics on non-viewer pages (off unless a key is set)
+- Public report form for adult or harmful content, with an admin queue that can hide a series or suspend an account
+- Creator verification: put a code in your social bio, an admin confirms, and a Verified badge appears
+- Share cards (Open Graph images), sitemap, `llms.txt`, structured data and FAQ pages for search and AI search
 
-Not built yet: manual cover upload (thumbnails come from the video links and are cached in R2 when configured), drag-and-drop reorder, Telegram alerts, localisation. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Not built yet: manual cover upload (covers come from the video links and are cached in R2 when configured), drag-and-drop reorder, Telegram alerts, localisation. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
