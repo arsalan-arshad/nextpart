@@ -34,6 +34,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const data = await load(params);
   if (!data) return { title: "Not found", robots: { index: false } };
   const url = seriesUrl(data.ownerHandle, data.slug);
+  const image = pickCover(data.coverUrl, data.parts.find((p) => p.thumbnailUrl)?.thumbnailUrl);
   const description = data.description ?? `${data.parts.length} parts, in order.`;
   const image = ogImage(
     `/og/series/${encodeURIComponent(data.ownerHandle)}/${encodeURIComponent(data.slug)}?v=${data.parts.length}-${data.updatedAt.getTime()}`,
@@ -124,7 +125,9 @@ export default async function SeriesPage({
       </ol>
 
       <FollowForm handle={data.ownerHandle} slug={data.slug} state={follow} />
-      <SiteCredit />
+      <SiteCredit
+        reportHref={`/report?handle=${encodeURIComponent(data.ownerHandle)}&slug=${encodeURIComponent(data.slug)}`}
+      />
     </main>
   );
 }

@@ -70,7 +70,7 @@ export default async function ProfilePage({ params }: { params: Params }) {
           ))}
         </ul>
       )}
-      <SiteCredit />
+      <SiteCredit reportHref={`/report?handle=${encodeURIComponent(data.handle)}`} />
     </main>
   );
 }

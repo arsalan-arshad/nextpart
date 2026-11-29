@@ -22,6 +22,13 @@
       "when": 1795831175124,
       "tag": "0002_drop_health_placeholder",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795929438094,
+      "tag": "0003_volatile_giant_girl",
+      "breakpoints": true
     }
   ]
 }

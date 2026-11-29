@@ -19,8 +19,17 @@ export default function TermsPage() {
           Don&apos;t use the service for anything illegal, for spam, to impersonate someone, or to
           point viewers to harmful or deceptive content.
         </li>
+        <li>
+          <strong>No adult content.</strong> Nudity, sexual content, and soft or hard porn are
+          prohibited, in links, titles, descriptions and covers. This includes pointing viewers to
+          such content elsewhere.
+        </li>
         <li>You are responsible for the titles, covers and descriptions you enter.</li>
-        <li>We may remove a series or an account that breaks these rules.</li>
+        <li>
+          Anyone can report a series or account from its public page. We review reports and may hide
+          a series or suspend an account without notice. Repeat or serious breaches mean a permanent
+          ban.
+        </li>
       </ul>
 
       <h2 className={H2}>What we are not</h2>

@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { and, asc, count, eq, gt, ne, sql } from "drizzle-orm";
+import { and, asc, count, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import { parts, series, users, type Part, type Series } from "@/src/db/schema";
 import { getDb } from "@/src/server/db";
 import { enqueuePartAdded } from "@/src/server/follow-repository";
@@ -362,12 +362,18 @@ export async function publishSeries(
 ): Promise<Series> {
   return db.transaction(async (tx) => {
     const [row] = await tx
-      .select({ s: series, handle: users.handle })
+      .select({ s: series, handle: users.handle, suspendedAt: users.suspendedAt })
       .from(series)
       .innerJoin(users, eq(users.id, series.userId))
       .where(and(eq(series.id, seriesId), eq(series.userId, userId)))
       .for("update", { of: series });
     if (!row) throw new SeriesError("SERIES_NOT_FOUND", "Series not found.");
+    if (row.suspendedAt) {
+      throw new SeriesError("ACCOUNT_SUSPENDED", "This account has been suspended.");
+    }
+    if (row.s.hiddenAt) {
+      throw new SeriesError("SERIES_HIDDEN", "This series was hidden after a report.");
+    }
 
     const [{ n } = { n: 0 }] = await tx
       .select({ n: count() })
@@ -414,6 +420,8 @@ export async function getPublishedSeries(handle: string, slug: string, db: Db = 
         eq(users.handle, handle.toLowerCase()),
         eq(series.slug, slug),
         eq(series.isPublished, true),
+        isNull(series.hiddenAt),
+        isNull(users.suspendedAt),
       ),
     )
     .limit(1);
@@ -430,7 +438,15 @@ export async function resolveShortCode(code: string, db: Db = getDb()) {
     .select({ slug: series.slug, handle: users.handle })
     .from(series)
     .innerJoin(users, eq(users.id, series.userId))
-    .where(and(eq(series.shortCode, code), eq(series.isPublished, true), ne(users.handle, "")))
+    .where(
+      and(
+        eq(series.shortCode, code),
+        eq(series.isPublished, true),
+        isNull(series.hiddenAt),
+        isNull(users.suspendedAt),
+        ne(users.handle, ""),
+      ),
+    )
     .limit(1);
   return row?.handle ? { handle: row.handle, slug: row.slug } : null;
 }
@@ -471,7 +487,7 @@ export async function getPublicProfile(handle: string, db: Db = getDb()) {
   const [user] = await db
     .select({ id: users.id, handle: users.handle, name: users.name, bio: users.bio })
     .from(users)
-    .where(eq(users.handle, handle.toLowerCase()))
+    .where(and(eq(users.handle, handle.toLowerCase()), isNull(users.suspendedAt)))
     .limit(1);
   if (!user?.handle) return null;
   const list = await db
@@ -484,7 +500,7 @@ export async function getPublicProfile(handle: string, db: Db = getDb()) {
     })
     .from(series)
     .leftJoin(parts, eq(parts.seriesId, series.id))
-    .where(and(eq(series.userId, user.id), eq(series.isPublished, true)))
+    .where(and(eq(series.userId, user.id), eq(series.isPublished, true), isNull(series.hiddenAt)))
     .groupBy(series.id)
     .orderBy(sql`${series.publishedAt} desc`);
   return { handle: user.handle, name: user.name, bio: user.bio, series: list };
@@ -496,7 +512,15 @@ export async function getPartRedirect(partId: string, db: Db = getDb()) {
     .select({ url: parts.url, id: parts.id, seriesId: parts.seriesId })
     .from(parts)
     .innerJoin(series, eq(series.id, parts.seriesId))
-    .where(and(eq(parts.id, partId), eq(series.isPublished, true)))
+    .innerJoin(users, eq(users.id, series.userId))
+    .where(
+      and(
+        eq(parts.id, partId),
+        eq(series.isPublished, true),
+        isNull(series.hiddenAt),
+        isNull(users.suspendedAt),
+      ),
+    )
     .limit(1);
   return row ?? null;
 }
