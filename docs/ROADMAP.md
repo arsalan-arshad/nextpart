@@ -30,7 +30,7 @@ Goal: a signed-in creator can claim a handle, CRUD series and parts, paste links
 - [x] Schema and migrations for users, series, parts, follows, analytics_events, email_outbox (see ARCHITECTURE)
 - [x] Auth.js email magic link actually signs the creator in and out (Resend in production, ethereal/console in dev)
 - [x] US-01, US-02: login + unique handle
-- [x] US-03, US-04, US-05, US-06: series and parts CRUD, reorder, oEmbed preview with manual fallback, publish rules (cover upload deferred: pasted cover URL only until S3/R2 storage is configured)
+- [x] US-03, US-04, US-05, US-06: series and parts CRUD, reorder, oEmbed preview with manual fallback, publish rules (manual cover upload skipped on purpose: the cover comes from the first part's thumbnail, or a pasted image link)
 - [x] Dashboard list / new / edit screens, mobile-usable
 - [x] Domain tests for handles, slugs, short codes, URL allowlist, reorder, publish guards
 - [x] Local seed helper for `@pallet.the.robot` and `@nanadotsays` (fake or documented placeholder links)
@@ -79,6 +79,18 @@ Goal: a public landing page, honest legal copy, a real open-source README, and a
 - [x] [LAUNCH.md](../LAUNCH.md) walked through; dogfood checklist for Pallet and Nana Dot left for Arsalan
 - [x] Accessibility pass on landing, dashboard, and public series page (code-level review; no screen-reader run)
 - [x] Cost check: still on free/hobby tiers; no accidental paid vendor (see DEPLOY.md)
+
+## M5 — Trust, discovery and polish (added 29 Nov 2026)
+
+- [x] Moderation: public `/report` form, admin queue (`ADMIN_EMAIL` + `ADMIN_PASSWORD_HASH`), hide series, suspend account, audit log
+- [x] Creator verification: bio code, admin approval, Verified badge
+- [x] Link previews: generated Open Graph cards for the site, each series and each profile
+- [x] Search and AI search: sitemap, robots with AI crawler rules, `llms.txt`, JSON-LD, FAQ and how-it-works pages
+- [x] Thumbnail cache in Cloudflare R2 (no-op until `S3_*` is set), with `pnpm thumbs:cache` for existing rows
+- [x] Cover fallback and validation so a post link can never be saved as a cover image
+- [x] Brand: logo, icons, manifest, dark mode tokens, redesigned landing and series pages
+- [ ] Search Console and Bing verification, then submit the sitemap (needs Arsalan)
+- [ ] Admin: bulk actions and search (only if report volume needs it)
 
 ## After M4 (not in this kit's prompts)
 

@@ -239,6 +239,10 @@ Anyone can report a series or account from its public page (`/report`). Reports 
 
 Restoring a suspended account un-hides all of its series, including any hidden individually before.
 
+### Verification requests
+
+Creators can ask for a Verified badge from their dashboard. Each request shows a code like `nextpart-k3m9qx`. In `/admin/verifications`, open the creator's profile link, check the code is in the bio, then approve or reject.
+
 ## Search engines and AI search
 
 The app already serves `/sitemap.xml` (home, FAQ, how it works, and every visible published series and creator page), `/robots.txt` (search and AI crawlers allowed on public pages; dashboard, API, admin and report pages blocked), `/llms.txt`, page titles, canonical URLs, Open Graph cards and structured data. Nothing can guarantee indexing or ranking, but these are the steps only you can do:
