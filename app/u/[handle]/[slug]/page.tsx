@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { cache } from "react";
 import { Cover } from "@/components/series/cover";
 import { ContinueBanner, WatchLink } from "@/components/series/progress";
+import { FollowForm } from "@/components/series/follow-form";
 import { SiteCredit } from "@/components/series/site-credit";
 import { seriesUrl } from "@/src/config/brand";
 import { parseVisitorId, VISITOR_COOKIE } from "@/src/lib/visitor";
@@ -48,8 +49,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function SeriesPage({ params }: { params: Params }) {
+export default async function SeriesPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Promise<{ follow?: string }>;
+}) {
   const data = await load(params);
+  const { follow } = await searchParams;
   if (!data) notFound();
 
   // One page_view per visitor per UTC day; runs after the response and can never break it.
@@ -114,7 +122,7 @@ export default async function SeriesPage({ params }: { params: Params }) {
         ))}
       </ol>
 
-      {/* Follow form arrives with prompt 06. */}
+      <FollowForm handle={data.ownerHandle} slug={data.slug} state={follow} />
       <SiteCredit />
     </main>
   );

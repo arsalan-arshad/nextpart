@@ -24,8 +24,12 @@ export default function PrivacyPage() {
         </li>
         <li>Creators sign in with their email address using a one-time link; no passwords.</li>
         <li>
-          If a series offers email updates, your email is used only to confirm and to tell you about
-          new parts of that series. Every email has an unsubscribe link.
+          If you follow a series, we store your email address, the series, and when you confirmed or
+          unsubscribed. We use it only to ask you to confirm and to email you when a new part is
+          added to that series. Nothing is sent until you click the confirmation link. Every email
+          has an unsubscribe link that works without logging in. We never sell or share the list,
+          and creators see only follower counts, not addresses. To have your address removed, use
+          the unsubscribe link or contact the site owner.
         </li>
         <li>
           Page views and part clicks are counted with an anonymous cookie (a random id that does not

@@ -14,7 +14,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 test("published series lists parts in order", async ({ page }) => {
   await page.goto(`/@${fx.handle}/${fx.publishedSlug}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2E Published");
-  const titles = await page.getByRole("heading", { level: 2 }).allTextContents();
+  const titles = await page.locator("ol h2").allTextContents();
   expect(titles).toEqual(["Part title 1", "Part title 2", "Part title 3"]);
   await expect(page.getByTestId("watch-1")).toHaveAttribute("rel", "noopener noreferrer");
   await expect(page.getByTestId("continue")).toHaveCount(0);
@@ -71,7 +71,7 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("list and outbound links still work", async ({ page }) => {
     await page.goto(`/@${fx.handle}/${fx.publishedSlug}`);
-    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(3);
+    await expect(page.locator("ol h2")).toHaveCount(3);
     await expect(page.getByTestId("watch-3")).toHaveAttribute("href", `/api/r/${fx.parts[2]!.id}`);
   });
 });

@@ -9,6 +9,7 @@ export interface MailMessage {
   subject: string;
   text: string;
   html?: string;
+  headers?: Record<string, string>;
 }
 
 export interface Mailer {
@@ -35,6 +36,7 @@ export function createResendMailer(apiKey: string, from: string): Mailer {
           subject: message.subject,
           text: message.text,
           html: message.html,
+          headers: message.headers,
         }),
       });
       if (!res.ok) {
