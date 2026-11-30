@@ -100,6 +100,31 @@ describe.skipIf(!url)("series repository (integration)", () => {
     expect(await repo.resolveShortCode(s.shortCode)).toBeNull();
   });
 
+  it("inserts a part at a slot and moves later parts down", async () => {
+    const repo = await import("./series-repository");
+    const tag = randomUUID().slice(0, 8);
+    const u = await newUser(`ins.${tag}`);
+    const s = await repo.createSeries(u.id, { title: "T", slug: "ins-series" });
+    const yt = (n: number) => ({ url: `https://www.youtube.com/shorts/abcdef0${n}`, title: `P${n}` });
+    await repo.addPart(u.id, s.id, yt(1));
+    await repo.addPart(u.id, s.id, yt(2));
+    await repo.addPart(u.id, s.id, yt(3));
+
+    const mid = await repo.addPart(u.id, s.id, { ...yt(4), position: 2 });
+    expect(mid.position).toBe(2);
+    const first = await repo.addPart(u.id, s.id, { ...yt(5), position: 1 });
+    expect(first.position).toBe(1);
+    // Past the end, or nonsense, means the end.
+    const end = await repo.addPart(u.id, s.id, { ...yt(6), position: 99 });
+    expect(end.position).toBe(6);
+    const low = await repo.addPart(u.id, s.id, { ...yt(7), position: -4 });
+    expect(low.position).toBe(1);
+
+    const list = await repo.listParts(s.id);
+    expect(list.map((p) => p.position)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(list.map((p) => p.title)).toEqual(["P7", "P5", "P1", "P4", "P2", "P3", "P6"]);
+  });
+
   it("blocks publish without a handle", async () => {
     const repo = await import("./series-repository");
     const u = await newUser();

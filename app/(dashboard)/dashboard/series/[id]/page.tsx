@@ -90,7 +90,7 @@ export default async function EditSeriesPage({
             />
           ))}
         </ol>
-        <AddPartForm seriesId={series.id} />
+        <AddPartForm seriesId={series.id} partCount={parts.length} />
       </section>
 
       <section className="space-y-3">

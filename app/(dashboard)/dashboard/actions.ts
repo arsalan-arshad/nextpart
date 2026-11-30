@@ -175,6 +175,8 @@ const partFields = z.object({
   title: text(200),
   thumbnailUrl: optionalHttpsUrl,
   thumbnailSource: z.enum(["oembed", "og", "url", "upload", "none"]).catch("none"),
+  // Empty means "at the end".
+  position: z.coerce.number().int().min(1).max(500).optional().catch(undefined),
 });
 
 export async function addPartAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -216,6 +218,7 @@ export async function addPartAction(_prev: FormState, formData: FormData): Promi
       url: d.url,
       title,
       thumbnailUrl,
+      position: d.position,
       // A cover is "fetched" only if the preview supplied it; a hand-pasted one is "url".
       thumbnailSource: thumbnailUrl
         ? coverSource === "upload" && !isOwnStorageUrl(thumbnailUrl)
