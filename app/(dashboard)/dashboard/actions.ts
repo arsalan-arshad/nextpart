@@ -188,7 +188,8 @@ export async function addPartAction(_prev: FormState, formData: FormData): Promi
   let coverSource = d.thumbnailSource;
   if (!title || !coverUrl) {
     const checked = normalizePartUrl(d.url);
-    if (checked.ok && checked.value.platform !== "instagram") {
+    // Instagram and TikTok no longer share a title or cover, so there is nothing to fetch for them.
+    if (checked.ok && checked.value.platform === "youtube") {
       const preview = await fetchPreview(checked.value.platform, checked.value.url, {
         fetch,
         instagramToken: getEnv().INSTAGRAM_OEMBED_TOKEN,
