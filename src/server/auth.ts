@@ -8,7 +8,8 @@ import { getMailer } from "@/src/server/mailer";
 import { rateLimit } from "@/src/server/rate-limit";
 import { recordLogin } from "@/src/server/login-log";
 import { headers } from "next/headers";
-import { brand } from "@/src/config/brand";
+import { appOrigin } from "@/src/config/brand";
+import { signInEmail } from "@/src/email/sign-in";
 
 declare module "next-auth" {
   interface Session {
@@ -35,12 +36,15 @@ function magicLinkProvider(): EmailConfig {
       // Over the limit we send nothing and show the same "check your email" page.
       if (!rateLimit(`magic:${identifier}`, 5, 3_600_000)) return;
       const minutes = MAGIC_LINK_MAX_AGE_SECONDS / 60;
-      await getMailer().send({
-        to: identifier,
-        subject: `Sign in to ${brand.name}`,
-        text: `Sign in to ${brand.name}:\n\n${url}\n\nThis link works once and expires in ${minutes} minutes. If you didn't ask for it, ignore this email.`,
-        html: `<p>Sign in to ${brand.name}:</p><p><a href="${url}">Sign in</a></p><p>This link works once and expires in ${minutes} minutes. If you didn't ask for it, ignore this email.</p>`,
-      });
+      try {
+        await getMailer().send(
+          signInEmail({ to: identifier, url, minutes, siteUrl: appOrigin() }),
+        );
+      } catch (error) {
+        // Logged without the address, then Auth.js sends the person to the login page with a message.
+        console.error("sign-in email failed", error instanceof Error ? error.message : error);
+        throw error;
+      }
     },
   };
 }
@@ -58,7 +62,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
       verificationTokensTable: verificationTokens,
     }),
     session: { strategy: "jwt" },
-    pages: { signIn: "/login", verifyRequest: "/login/check" },
+    pages: { signIn: "/login", verifyRequest: "/login/check", error: "/login" },
     providers: [magicLinkProvider()],
     events: {
       // Admin-only sign-in log: time and approximate place, never the IP address.

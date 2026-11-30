@@ -100,7 +100,8 @@ export async function createSeriesAction(_prev: FormState, formData: FormData): 
 export async function updateSeriesAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const userId = await requireUserId();
   const id = z.uuid().safeParse(formData.get("id"));
-  const parsed = seriesFields.safeParse(Object.fromEntries(formData));
+  // The slug input is disabled once a series is published, so the browser doesn't send it.
+  const parsed = seriesFields.partial({ slug: true }).safeParse(Object.fromEntries(formData));
   if (!id.success) return { error: "Series not found." };
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   try {
@@ -110,7 +111,7 @@ export async function updateSeriesAction(_prev: FormState, formData: FormData): 
       description: parsed.data.description,
       coverUrl: parsed.data.coverUrl,
       // Published slugs are frozen; the form disables the field, so ignore it there.
-      slug: current?.publishedAt ? undefined : parsed.data.slug,
+      slug: current?.publishedAt ? undefined : parsed.data.slug || undefined,
     });
     if (current && current.coverUrl !== parsed.data.coverUrl) await releaseImages([current.coverUrl]);
   } catch (error) {

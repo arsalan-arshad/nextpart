@@ -32,6 +32,8 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
   }, {});
 
   const isInstagram = /^https?:\/\/(www\.|m\.)?instagram\.com\//i.test(url.trim());
+  // YouTube titles are fetched when the part is added, so only other platforms need one typed.
+  const isYouTube = /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(url.trim());
   const canUpload = isInstagram || preview.kind === "manual";
 
   async function fetchPreview() {
@@ -135,7 +137,8 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={200}
-          required
+          required={!isYouTube}
+          placeholder={isYouTube ? "Leave empty to use the YouTube title" : undefined}
         />
       </div>
       <div className="space-y-2">
