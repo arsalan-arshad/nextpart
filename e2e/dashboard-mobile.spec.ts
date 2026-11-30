@@ -114,3 +114,21 @@ test("a failed handle save shows the rule once, not twice", async ({ page }) => 
   // The typed value stays after the failed save.
   await expect(page.getByLabel("Your handle")).toHaveValue("bad-handle");
 });
+
+test("part buttons are at least 44px in both directions on a phone", async ({ page }) => {
+  await page.goto(seriesPath());
+  const names: (RegExp | { name: string; exact: true })[] = [
+    /Move part 1 down/,
+    /Move part 2 up/,
+    /Move part 2 down/,
+    { name: "Save", exact: true },
+    /Delete part/,
+  ];
+  for (const name of names) {
+    const options = name instanceof RegExp ? { name } : name;
+    const box = await page.getByRole("button", options).first().boundingBox();
+    expect(box, String(name)).not.toBeNull();
+    expect(box!.width, `${name} width`).toBeGreaterThanOrEqual(44);
+    expect(box!.height, `${name} height`).toBeGreaterThanOrEqual(44);
+  }
+});
