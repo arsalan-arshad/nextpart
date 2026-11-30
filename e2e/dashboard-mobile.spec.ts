@@ -102,3 +102,15 @@ test("a slow Add part says it is working, then the heading and rows agree", asyn
   await expect(page.getByRole("heading", { name: `Parts (${before + 1})` })).toBeVisible();
   await expect(page.locator("ol > li")).toHaveCount(before + 1);
 });
+
+test("a failed handle save shows the rule once, not twice", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.getByLabel("Your handle").fill("bad-handle");
+  await page.getByRole("button", { name: "Change" }).click();
+  const rule = page.getByText(/Use lowercase letters, numbers, dots and underscores/);
+  await expect(rule.first()).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(rule).toHaveCount(1);
+  // The typed value stays after the failed save.
+  await expect(page.getByLabel("Your handle")).toHaveValue("bad-handle");
+});
