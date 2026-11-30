@@ -5,6 +5,7 @@ import { getDb, closeDb } from "../src/server/db";
 import { addPart, createSeries, publishSeries, setHandle } from "../src/server/series-repository";
 
 export interface Fixture {
+  userId: string;
   handle: string;
   publishedSlug: string;
   draftSlug: string;
@@ -49,6 +50,7 @@ export async function createFixture(): Promise<Fixture> {
   });
 
   return {
+    userId: user.id,
     handle,
     publishedSlug: "e2e-published",
     draftSlug: "e2e-draft",

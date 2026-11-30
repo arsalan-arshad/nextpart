@@ -210,13 +210,15 @@ export interface PartInput {
   title?: string | null;
   thumbnailUrl?: string | null;
   thumbnailSource?: "oembed" | "og" | "upload" | "url" | "none";
+  /** 1-based slot to insert at; later parts move down. Missing or too big means the end. */
+  position?: number;
 }
 
 export async function listParts(seriesId: string, db: Db | Tx = getDb()): Promise<Part[]> {
   return db.select().from(parts).where(eq(parts.seriesId, seriesId)).orderBy(asc(parts.position));
 }
 
-/** Appends at the end. `needsResolve` URLs (vm.tiktok.com) must be resolved by the caller first. */
+/** Appends at the end, or inserts at `input.position`. `needsResolve` URLs (vm.tiktok.com) must be resolved by the caller first. */
 export async function addPart(
   userId: string,
   seriesId: string,
@@ -245,11 +247,24 @@ export async function addPart(
       .select({ n: count() })
       .from(parts)
       .where(eq(parts.seriesId, seriesId));
+    const wanted = Number.isInteger(input.position) ? (input.position as number) : n + 1;
+    const slot = Math.min(Math.max(wanted, 1), n + 1);
+    if (slot <= n) {
+      // Shift later parts down by one via negative positions so the unique index never clashes.
+      await tx
+        .update(parts)
+        .set({ position: sql`-${parts.position} - 1` })
+        .where(and(eq(parts.seriesId, seriesId), sql`${parts.position} >= ${slot}`));
+      await tx
+        .update(parts)
+        .set({ position: sql`-${parts.position}` })
+        .where(and(eq(parts.seriesId, seriesId), sql`${parts.position} < 0`));
+    }
     const [row] = await tx
       .insert(parts)
       .values({
         seriesId,
-        position: n + 1,
+        position: slot,
         platform: url.value.platform,
         url: url.value.url,
         title: input.title?.trim() || null,

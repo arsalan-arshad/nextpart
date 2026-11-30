@@ -1,14 +1,22 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { setHandleAction, type FormState } from "@/app/(dashboard)/dashboard/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { validateHandle } from "@/src/modules/series/handle";
 import { FormMessage } from "./form-message";
 
 export function HandleForm({ current }: { current: string | null }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(setHandleAction, {});
+  const [value, setValue] = useState(current ?? "");
+  // The last server answer is hidden as soon as the person edits the field again.
+  const [dirty, setDirty] = useState(false);
+  const [state, action, pending] = useActionState<FormState, FormData>(async (prev, formData) => {
+    setDirty(false);
+    return setHandleAction(prev, formData);
+  }, {});
+  const check = value.trim() && value.trim() !== current ? validateHandle(value) : null;
   return (
     <form action={action} className="space-y-2">
       {current === null && <input type="hidden" name="first" value="1" />}
@@ -19,7 +27,11 @@ export function HandleForm({ current }: { current: string | null }) {
           <Input
             id="handle"
             name="handle"
-            defaultValue={current ?? ""}
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setDirty(true);
+            }}
             placeholder="pallet.the.robot"
             required
             autoCapitalize="none"
@@ -34,8 +46,9 @@ export function HandleForm({ current }: { current: string | null }) {
         3–30 characters: lowercase letters, numbers, dot and underscore. No hyphens or spaces.
         {current ? " Changing it breaks old links; they aren't redirected." : ""}
       </p>
-      {/* hide the previous result while a new attempt is running */}
-      {!pending && <FormMessage error={state.error} ok={state.ok} okText="Handle saved." />}
+      {check && !check.ok && <p className="text-sm text-amber-700">{check.error.message}</p>}
+      {/* hide the previous result while a new attempt is running or the field was edited */}
+      {!pending && !dirty && <FormMessage error={state.error} ok={state.ok} okText="Handle saved." />}
     </form>
   );
 }

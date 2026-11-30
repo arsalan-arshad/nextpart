@@ -11,7 +11,7 @@ import { ThumbnailUpload } from "./thumbnail-upload";
 type Preview =
   { kind: "idle" } | { kind: "loading" } | { kind: "fetched" } | { kind: "manual"; reason: string };
 
-export function AddPartForm({ seriesId }: { seriesId: string }) {
+export function AddPartForm({ seriesId, partCount }: { seriesId: string; partCount: number }) {
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [thumb, setThumb] = useState("");
@@ -20,6 +20,8 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
   const [preview, setPreview] = useState<Preview>({ kind: "idle" });
   // "Part added." should disappear as soon as the person starts the next one.
   const [dirty, setDirty] = useState(false);
+  // "" = at the end; otherwise the 1-based slot to insert at.
+  const [position, setPosition] = useState("");
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, formData) => {
     const result = await addPartAction(prev, formData);
     setDirty(false);
@@ -29,6 +31,7 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
       setThumb("");
       setFetchedThumb(false);
       setUploaded(false);
+      setPosition("");
       setPreview({ kind: "idle" });
     }
     return result;
@@ -185,6 +188,25 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
           />
         )}
       </div>
+      {partCount > 0 && (
+        <div className="space-y-2">
+          <Label htmlFor="part-position">Where does it go?</Label>
+          <select
+            id="part-position"
+            name="position"
+            value={position}
+            onChange={(e) => setPosition(e.target.value)}
+            className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+          >
+            <option value="">At the end (part {partCount + 1})</option>
+            {Array.from({ length: partCount }, (_, i) => (
+              <option key={i + 1} value={String(i + 1)}>
+                Insert as part {i + 1} (later parts move down)
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <FormMessage error={dirty ? undefined : state.error} ok={dirty ? undefined : state.ok} okText="Part added." />
       <Button type="submit" disabled={pending}>
         Add part
