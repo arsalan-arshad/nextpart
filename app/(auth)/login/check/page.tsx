@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "Check your email", robots: { index: 
 export default async function CheckEmailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; sent?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, sent } = await searchParams;
   const email = (await cookies()).get("np_login_email")?.value;
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-6">
@@ -38,6 +38,11 @@ export default async function CheckEmailPage({
           <p className="text-sm text-muted-foreground">
             Nothing yet? Check your spam folder, then resend the link.
           </p>
+          {sent && !error && (
+            <p role="status" className="text-sm text-green-700">
+              Sent again. Use the newest email: older links stop working.
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-sm text-red-600">
               {error === "limited"

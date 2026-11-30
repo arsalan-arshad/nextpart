@@ -18,8 +18,11 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
   const [fetchedThumb, setFetchedThumb] = useState(false);
   const [uploaded, setUploaded] = useState(false);
   const [preview, setPreview] = useState<Preview>({ kind: "idle" });
+  // "Part added." should disappear as soon as the person starts the next one.
+  const [dirty, setDirty] = useState(false);
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, formData) => {
     const result = await addPartAction(prev, formData);
+    setDirty(false);
     if (result.ok) {
       setUrl("");
       setTitle("");
@@ -99,7 +102,10 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
             inputMode="url"
             required
             value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              setDirty(true);
+            }}
             placeholder="https://…"
           />
           <Button
@@ -179,7 +185,7 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
           />
         )}
       </div>
-      <FormMessage error={state.error} ok={state.ok} okText="Part added." />
+      <FormMessage error={dirty ? undefined : state.error} ok={dirty ? undefined : state.ok} okText="Part added." />
       <Button type="submit" disabled={pending}>
         Add part
       </Button>

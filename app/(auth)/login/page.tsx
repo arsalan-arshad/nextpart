@@ -45,7 +45,9 @@ export default async function LoginPage({
                     ? "Enter a valid email address."
                     : error === "limited"
                       ? "Too many attempts. Try again in a while."
-                      : "Sign-in failed. Try again."}
+                      : error === "Verification"
+                        ? "That sign-in link was already used or has expired. Email yourself a new one below."
+                        : "Sign-in failed. Try again."}
                 </p>
               )}
             </div>
