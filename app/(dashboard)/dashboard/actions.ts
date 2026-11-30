@@ -12,6 +12,7 @@ import { getEnv } from "@/src/server/env";
 import * as repo from "@/src/server/series-repository";
 import { rateLimit } from "@/src/server/rate-limit";
 import { cacheThumbnail, isOwnStorageUrl } from "@/src/server/thumb-cache";
+import { after } from "next/server";
 import { releaseImages } from "@/src/server/thumb-cleanup";
 import * as verification from "@/src/server/verification-repository";
 
@@ -163,7 +164,8 @@ export async function deleteSeriesAction(formData: FormData): Promise<void> {
   } catch (error) {
     back(id, message(error));
   }
-  await releaseImages(images);
+  // Storage clean-up (R2 delete + cache purge) can take seconds; do it after the response.
+  after(() => releaseImages(images));
   redirect("/dashboard");
 }
 
@@ -285,7 +287,7 @@ export async function deletePartAction(formData: FormData): Promise<void> {
   } catch (error) {
     back(seriesId, message(error));
   }
-  await releaseImages([image]);
+  after(() => releaseImages([image]));
   back(seriesId);
 }
 

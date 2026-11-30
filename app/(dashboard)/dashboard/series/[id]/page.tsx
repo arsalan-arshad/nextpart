@@ -136,7 +136,9 @@ export default async function EditSeriesPage({
           ) : (
             <form action={publishAction}>
               <input type="hidden" name="id" value={series.id} />
-              <Button type="submit">Publish</Button>
+              <Button type="submit" disabled={parts.length === 0}>
+                Publish
+              </Button>
             </form>
           )}
           <form action={deleteSeriesAction}>
@@ -153,7 +155,9 @@ export default async function EditSeriesPage({
         <p className="text-xs text-muted-foreground">
           {series.publishedAt
             ? "This series is published. Changes to parts and details go live as soon as you save."
-            : "Publishing needs a handle, a slug and at least one part."}
+            : parts.length === 0
+              ? "Add at least one part to publish. Publishing also needs a handle and a slug."
+              : "Publishing needs a handle, a slug and at least one part."}
         </p>
       </section>
     </main>

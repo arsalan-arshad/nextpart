@@ -101,7 +101,7 @@ export function AddPartForm({ seriesId, partCount }: { seriesId: string; partCou
           <Input
             id="part-url"
             name="url"
-            type="url"
+            type="text"
             inputMode="url"
             required
             value={url}

@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { and, asc, count, eq, gt, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, count, eq, gt, isNull, lt, ne, sql } from "drizzle-orm";
 import { parts, series, users, type Part, type Series } from "@/src/db/schema";
 import { getDb } from "@/src/server/db";
 import { enqueuePartAdded } from "@/src/server/follow-repository";
@@ -332,10 +332,16 @@ export async function deletePart(userId: string, partId: string, db: Db = getDb(
       .where(eq(series.id, target.seriesId))
       .for("update");
     await tx.delete(parts).where(eq(parts.id, partId));
+    // Close the gap through negative positions: a direct "position - 1" can meet the next row's
+    // old value first (depends on the table's row order) and trip the unique index.
     await tx
       .update(parts)
-      .set({ position: sql`${parts.position} - 1` })
+      .set({ position: sql`-${parts.position}` })
       .where(and(eq(parts.seriesId, target.seriesId), gt(parts.position, target.position)));
+    await tx
+      .update(parts)
+      .set({ position: sql`-${parts.position} - 1` })
+      .where(and(eq(parts.seriesId, target.seriesId), lt(parts.position, 0)));
   });
 }
 

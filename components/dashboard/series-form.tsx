@@ -86,7 +86,7 @@ export function SeriesForm({ series }: Props) {
         <Input
           id="coverUrl"
           name="coverUrl"
-          type="url"
+          type="text"
           inputMode="url"
           placeholder="https://…"
           value={coverUrl}

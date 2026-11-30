@@ -110,7 +110,7 @@ export function PartRow({
         />
         <Input
           name="thumbnailUrl"
-          type="url"
+          type="text"
           inputMode="url"
           value={thumb}
           onChange={(e) => {

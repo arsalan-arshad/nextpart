@@ -100,6 +100,28 @@ describe.skipIf(!url)("series repository (integration)", () => {
     expect(await repo.resolveShortCode(s.shortCode)).toBeNull();
   });
 
+  it("repacks positions on delete even when rows are stored highest-position first", async () => {
+    const repo = await import("./series-repository");
+    const { getDb } = await import("./db");
+    const { parts } = await import("@/src/db/schema");
+    const { eq, sql } = await import("drizzle-orm");
+    const tag = randomUUID().slice(0, 8);
+    const u = await newUser(`del.${tag}`);
+    const s = await repo.createSeries(u.id, { title: "D", slug: "del-series" });
+    const yt = (n: number) => ({ url: `https://www.youtube.com/shorts/abcde${String(n).padStart(3, "0")}` });
+    const made = [];
+    for (let i = 1; i <= 6; i++) made.push(await repo.addPart(u.id, s.id, yt(i)));
+    // Rewrite the rows from the last to the first so a table scan meets the highest position first,
+    // as happens in production after inserts and reorders.
+    for (const p of [...made].reverse()) {
+      await getDb().update(parts).set({ title: sql`${parts.title} || ''` }).where(eq(parts.id, p.id));
+    }
+    await repo.deletePart(u.id, made[0]!.id);
+    const after = await repo.listParts(s.id);
+    expect(after.map((p) => p.id)).toEqual(made.slice(1).map((p) => p.id));
+    expect(after.map((p) => p.position)).toEqual([1, 2, 3, 4, 5]);
+  });
+
   it("inserts a part at a slot and moves later parts down", async () => {
     const repo = await import("./series-repository");
     const tag = randomUUID().slice(0, 8);
