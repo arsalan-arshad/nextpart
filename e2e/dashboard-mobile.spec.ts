@@ -132,3 +132,21 @@ test("part buttons are at least 44px in both directions on a phone", async ({ pa
     expect(box!.height, `${name} height`).toBeGreaterThanOrEqual(44);
   }
 });
+
+test("cancelling the delete-series dialog keeps the series", async ({ page }) => {
+  await page.goto(seriesPath());
+  page.once("dialog", (d) => d.dismiss());
+  await page.getByRole("button", { name: "Delete series" }).click();
+  await page.waitForTimeout(500);
+  const res = await page.goto(seriesPath());
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("button", { name: "Delete series" })).toBeVisible();
+});
+
+test("a bad video link shows our message, not the browser's bubble", async ({ page }) => {
+  await page.goto(seriesPath());
+  await page.getByLabel("Video link").fill("not a url");
+  await page.locator("#part-title").fill("x");
+  await page.getByRole("button", { name: "Add part" }).click();
+  await expect(page.getByText("That doesn't look like a link.")).toBeVisible();
+});
