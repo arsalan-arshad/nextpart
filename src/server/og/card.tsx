@@ -1,16 +1,8 @@
 import { ImageResponse } from "next/og";
-import { fetchImage } from "@/src/server/safe-fetch";
+import { embeddable } from "@/src/server/og/embed";
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 const CACHE = "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400";
-
-/** Satori renders jpeg/png/gif; webp covers are skipped (the card still looks complete). */
-async function embeddable(url: string | null | undefined): Promise<string | null> {
-  if (!url) return null;
-  const img = await fetchImage(url, { maxBytes: 1_500_000, timeoutMs: 3000 });
-  if (!img || !["image/jpeg", "image/png", "image/gif"].includes(img.type)) return null;
-  return `data:${img.type};base64,${img.bytes.toString("base64")}`;
-}
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
