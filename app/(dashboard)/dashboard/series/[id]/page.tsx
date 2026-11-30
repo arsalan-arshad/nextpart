@@ -8,7 +8,7 @@ import { SeriesForm } from "@/components/dashboard/series-form";
 import { Button } from "@/components/ui/button";
 import { ConfirmSubmit } from "@/components/dashboard/confirm-submit";
 import { seriesUrl, shortUrl } from "@/src/config/brand";
-import { auth } from "@/src/server/auth";
+import { requireSessionUserId } from "@/src/server/session";
 import { countConfirmedFollowers } from "@/src/server/follow-repository";
 import { getOwnedSeries, getUserHandle, listParts } from "@/src/server/series-repository";
 import { deleteSeriesAction, publishAction, unpublishAction } from "../../actions";
@@ -27,8 +27,7 @@ export default async function EditSeriesPage({
   const { error } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const session = await auth();
-  const userId = session!.user.id;
+  const userId = await requireSessionUserId();
   const series = await getOwnedSeries(userId, id);
   if (!series) notFound();
   const [handle, parts, followers] = await Promise.all([

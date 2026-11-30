@@ -61,13 +61,16 @@ export function AddPartForm({ seriesId }: { seriesId: string }) {
         setPreview({ kind: "fetched" });
       } else {
         const why = data.preview.reason;
+        const isTikTok = /(^|\.)tiktok\.com\//i.test(url.replace(/^https?:\/\//, ""));
         setPreview({
           kind: "manual",
           reason:
             why === "timeout"
               ? "The platform took too long to answer."
               : why === "failed"
-                ? "The platform didn't return a preview for this link (it may be private, removed, or blocking automated requests)."
+                ? isTikTok
+                  ? "TikTok doesn't share previews with servers like ours. Type the title below and upload a cover image."
+                  : "The platform didn't return a preview for this link (it may be private, removed, or blocking automated requests)."
                 : "No preview is available for this link.",
         });
       }

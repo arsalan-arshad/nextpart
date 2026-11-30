@@ -6,7 +6,7 @@ import { getVerificationState } from "@/src/server/verification-repository";
 import { HandleForm } from "@/components/dashboard/handle-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { auth } from "@/src/server/auth";
+import { requireSessionUserId } from "@/src/server/session";
 import { isSuspended } from "@/src/server/moderation-repository";
 import { getUserHandle, listOwnedSeriesWithCounts } from "@/src/server/series-repository";
 
@@ -19,8 +19,7 @@ export default async function DashboardPage({
   searchParams: Promise<{ handle?: string }>;
 }) {
   const { handle: handleNotice } = await searchParams;
-  const session = await auth();
-  const userId = session!.user.id;
+  const userId = await requireSessionUserId();
   const [handle, list, suspended, verify] = await Promise.all([
     getUserHandle(userId),
     listOwnedSeriesWithCounts(userId),

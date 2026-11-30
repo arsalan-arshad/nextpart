@@ -5,7 +5,7 @@ import { z } from "zod";
 import { ShareKit } from "@/components/dashboard/share-kit";
 import { seriesUrl, shortUrl } from "@/src/config/brand";
 import { defaultCaption, stickerSvg } from "@/src/lib/share-assets";
-import { auth } from "@/src/server/auth";
+import { requireSessionUserId } from "@/src/server/session";
 import { buildQr } from "@/src/server/qr";
 import { getOwnedSeries, getUserHandle } from "@/src/server/series-repository";
 
@@ -15,8 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function SharePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const session = await auth();
-  const userId = session!.user.id;
+  const userId = await requireSessionUserId();
   const series = await getOwnedSeries(userId, id);
   if (!series) notFound();
   const handle = await getUserHandle(userId);
