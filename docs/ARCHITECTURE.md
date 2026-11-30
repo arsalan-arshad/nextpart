@@ -193,7 +193,7 @@ In the MVP it is acceptable to send confirm mail inline in the request **and** w
 ## 4. Domain modules
 
 - `src/modules/series` — handle/slug validation, short codes, publish rules, part reorder (pure functions + repo interface).
-- `src/modules/oembed` — host allowlist, URL normalisation, TikTok/YouTube oEmbed, optional Instagram oEmbed, OG fallback, mapping to `{ title, thumbnailUrl, platform }`.
+- `src/modules/oembed` — host allowlist, URL normalisation, YouTube oEmbed (with an `i.ytimg.com` fallback), optional Instagram oEmbed, OG fallback; TikTok's oEmbed returns no title or thumbnail, so TikTok parts are manual, mapping to `{ title, thumbnailUrl, platform }`.
 - `src/modules/follow` — token generate/hash/verify, confirm/unsubscribe state machine, "who should be emailed for this part".
 - `src/modules/analytics` — event types, daily page-view dedupe rule, funnel aggregation.
 
@@ -290,9 +290,10 @@ No circular imports from modules into `app/`.
 ### Dashboard notes (M1 part 2)
 
 - Mutations are server actions in `app/(dashboard)/dashboard/actions.ts`; each re-checks the session and every repository call is scoped by `user_id` (cross-creator access is covered by integration tests).
-- `POST /api/dashboard/oembed` is session-required and rate limited (20/min per user, in-memory per process). Official oEmbed only: YouTube and TikTok without a token, Instagram only with `INSTAGRAM_OEMBED_TOKEN`; 4 s timeout, failures never block saving a part.
+- `POST /api/dashboard/oembed` is session-required and rate limited (20/min per user, in-memory per process). Official oEmbed only: YouTube without a token, Instagram only with `INSTAGRAM_OEMBED_TOKEN`, TikTok not fetched (it shares no title or cover). Add part also fetches the YouTube preview server-side when Preview wasn't pressed; 4 s timeout, failures never block saving a part.
 - A title is required to add a part; the UI states whether the cover was fetched or entered by hand (`thumbnail_source`).
-- Reordering uses up/down buttons (drag-and-drop is optional and not built).
+- Reordering uses up/down buttons (drag-and-drop is optional and not built). A new part goes at the end or, via the "Where does it go?" menu, at a chosen slot (later parts shift down in one transaction).
+- Sign-in emails: after a send, "Resend the link" is disabled for 3 minutes (cookie `np_login_sent_at`, enforced on the server for the same address). Sign-in redirects straight to `/login/check`; Auth.js errors go to `/login`.
 
 ### Follow implementation notes (M3 part 1)
 

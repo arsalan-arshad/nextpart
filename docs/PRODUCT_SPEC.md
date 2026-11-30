@@ -89,7 +89,7 @@ IDs are stable. Roadmap milestones point at these.
 
 **US-05.** As a creator, I get a title and cover automatically when the platform allows it, and I can always override them by hand.
 
-- AC: TikTok and YouTube oEmbed are attempted without a special token. Instagram oEmbed is attempted only when a token is configured. Timeouts and failures do not block save. Manual title is required if none was fetched. Cover may be a fetched thumbnail URL, a pasted image URL, or an upload when storage is configured. The UI always says when a preview was fetched vs entered manually.
+- AC: YouTube oEmbed is attempted without a special token; TikTok is manual because its oEmbed returns no title or thumbnail. Instagram oEmbed is attempted only when a token is configured. Timeouts and failures do not block save. Manual title is required if none was fetched. Cover may be a fetched thumbnail URL, a pasted image URL, or an upload when storage is configured. The UI always says when a preview was fetched vs entered manually.
 
 **US-06.** As a creator, I can publish and unpublish a series.
 
