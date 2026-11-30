@@ -1,5 +1,6 @@
 import { isIP } from "node:net";
 import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { readGeo, type Geo } from "@/src/modules/analytics";
 
 type Reader = { get(ip: string): unknown };
@@ -11,10 +12,10 @@ let readers: Promise<{ v4: Reader; v6: Reader } | null> | null = null;
 function load() {
   readers ??= (async () => {
     try {
-      const require = createRequire(import.meta.url);
-      const dir = require
-        .resolve("@ip-location-db/dbip-city-mmdb/package.json")
-        .replace(/package\.json$/, "");
+      // Find the data package from the app folder. (require.resolve with a fixed name gets
+      // replaced by a number when the app is bundled, which broke this in production.)
+      const pkg = ["@ip-location-db", "dbip-city-mmdb"].join("/");
+      const dir = `${dirname(createRequire(join(process.cwd(), "package.json")).resolve(`${pkg}/package.json`))}/`;
       const maxmind = await import("maxmind");
       const [v4, v6] = await Promise.all([
         maxmind.open(`${dir}dbip-city-ipv4.mmdb`),
