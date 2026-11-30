@@ -17,6 +17,8 @@ export function HandleForm({ current }: { current: string | null }) {
     return setHandleAction(prev, formData);
   }, {});
   const check = value.trim() && value.trim() !== current ? validateHandle(value) : null;
+  // Don't repeat the rule: once the server has answered with the same text, that message is enough.
+  const serverShowing = !pending && !dirty && Boolean(state.error);
   return (
     <form action={action} className="space-y-2">
       {current === null && <input type="hidden" name="first" value="1" />}
@@ -46,7 +48,7 @@ export function HandleForm({ current }: { current: string | null }) {
         3–30 characters: lowercase letters, numbers, dot and underscore. No hyphens or spaces.
         {current ? " Changing it breaks old links; they aren't redirected." : ""}
       </p>
-      {check && !check.ok && <p className="text-sm text-amber-700">{check.error.message}</p>}
+      {check && !check.ok && !serverShowing && <p className="text-sm text-amber-700">{check.error.message}</p>}
       {/* hide the previous result while a new attempt is running or the field was edited */}
       {!pending && !dirty && <FormMessage error={state.error} ok={state.ok} okText="Handle saved." />}
     </form>

@@ -208,8 +208,13 @@ export function AddPartForm({ seriesId, partCount }: { seriesId: string; partCou
         </div>
       )}
       <FormMessage error={dirty ? undefined : state.error} ok={dirty ? undefined : state.ok} okText="Part added." />
-      <Button type="submit" disabled={pending}>
-        Add part
+      {pending && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Adding the part. This can take a few seconds while we fetch the preview.
+        </p>
+      )}
+      <Button type="submit" disabled={pending} aria-busy={pending}>
+        {pending ? "Adding…" : "Add part"}
       </Button>
     </form>
   );

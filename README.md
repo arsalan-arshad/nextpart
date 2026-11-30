@@ -19,7 +19,7 @@ Hosted: [nextpart.arsalandev.studio](https://nextpart.arsalandev.studio) (short 
 
 - It **is** a page that lists links **you paste**, in order, with a title and cover for each.
 - It **is not** a scraper, a video host or an importer. It never reads someone else's profile, and it never stores video. If oEmbed or Open Graph cannot fetch a title and cover, you type them in.
-- Instagram shares no title or image, so for Instagram parts you type the title and upload a cover image (needs the `S3_*` storage variables). TikTok and YouTube previews come automatically.
+- Only YouTube shares a title and cover. Instagram and TikTok share neither (TikTok's oEmbed returns no title or thumbnail), so for those parts you type the title and upload a cover from your device (needs the `S3_*` storage variables).
 
 ## Features
 
@@ -34,7 +34,7 @@ Hosted: [nextpart.arsalandev.studio](https://nextpart.arsalandev.studio) (short 
 - Creator verification: put a code in your social bio, an admin confirms, and a Verified badge appears
 - Share cards (Open Graph images), sitemap, `llms.txt`, structured data and FAQ pages for search and AI search
 
-Not built yet: manual cover upload (covers come from the video links and are cached in R2 when configured), drag-and-drop reorder, Telegram alerts, localisation. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Not built yet: drag-and-drop reorder, Telegram alerts, localisation. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 

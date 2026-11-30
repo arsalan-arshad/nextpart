@@ -81,3 +81,54 @@ test("handle form: rules show while typing and the old error goes away", async (
   await input.fill("good.handle");
   await expect(page.getByText(/Use lowercase letters, numbers, dots and underscores/)).toHaveCount(0);
 });
+
+test("a slow Add part says it is working, then the heading and rows agree", async ({ page }) => {
+  await page.goto(seriesPath());
+  // Make the server action slow, like a YouTube add that fetches a preview and re-hosts the cover.
+  await page.route("**/dashboard/series/**", async (route) => {
+    if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 2500));
+    await route.continue();
+  });
+  const before = await page.locator("ol > li").count();
+  await page.getByLabel("Video link").fill("https://www.tiktok.com/@u/video/7000000000000000099");
+  await page.locator("#part-title").fill("Slow add");
+  await page.getByRole("button", { name: "Add part" }).click();
+  // While it runs: a visible, disabled "Adding…" state, and the old count (no half-updated page).
+  await expect(page.getByRole("button", { name: "Adding…" })).toBeDisabled({ timeout: 1000 });
+  await expect(page.getByRole("status").filter({ hasText: "Adding" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: `Parts (${before})` })).toBeVisible();
+  // When it finishes the heading and the rows match.
+  await expect(page.getByText("Part added.")).toBeVisible({ timeout: 8000 });
+  await expect(page.getByRole("heading", { name: `Parts (${before + 1})` })).toBeVisible();
+  await expect(page.locator("ol > li")).toHaveCount(before + 1);
+});
+
+test("a failed handle save shows the rule once, not twice", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.getByLabel("Your handle").fill("bad-handle");
+  await page.getByRole("button", { name: "Change" }).click();
+  const rule = page.getByText(/Use lowercase letters, numbers, dots and underscores/);
+  await expect(rule.first()).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(rule).toHaveCount(1);
+  // The typed value stays after the failed save.
+  await expect(page.getByLabel("Your handle")).toHaveValue("bad-handle");
+});
+
+test("part buttons are at least 44px in both directions on a phone", async ({ page }) => {
+  await page.goto(seriesPath());
+  const names: (RegExp | { name: string; exact: true })[] = [
+    /Move part 1 down/,
+    /Move part 2 up/,
+    /Move part 2 down/,
+    { name: "Save", exact: true },
+    /Delete part/,
+  ];
+  for (const name of names) {
+    const options = name instanceof RegExp ? { name } : name;
+    const box = await page.getByRole("button", options).first().boundingBox();
+    expect(box, String(name)).not.toBeNull();
+    expect(box!.width, `${name} width`).toBeGreaterThanOrEqual(44);
+    expect(box!.height, `${name} height`).toBeGreaterThanOrEqual(44);
+  }
+});
