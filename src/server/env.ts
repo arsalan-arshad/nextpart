@@ -66,6 +66,10 @@ export const envObject = z.object({
   S3_SECRET_ACCESS_KEY: optionalString,
   S3_PUBLIC_URL: optionalUrl,
   S3_REGION: z.preprocess(emptyToUndefined, z.string().default("auto")),
+  // Optional: purge Cloudflare's edge copy of an image right after it is deleted from the bucket.
+  // Token needs the "Cache Purge" permission on the zone that serves S3_PUBLIC_URL.
+  CLOUDFLARE_ZONE_ID: optionalString,
+  CLOUDFLARE_API_TOKEN: optionalString,
 });
 
 export const envSchema = envObject.superRefine((env, ctx) => {

@@ -123,6 +123,34 @@ export function ownedKey(url: string | null, publicUrl: string | undefined): str
   return OWN_KEY.test(key) ? key : null;
 }
 
+/**
+ * Ask Cloudflare to drop its cached copy of a deleted image (the files are cached for a year, so
+ * without this the edge keeps answering 200 for a while). Best effort; no-op when not configured.
+ */
+export async function purgeEdgeCache(url: string): Promise<boolean> {
+  const e = getEnv();
+  if (!e.CLOUDFLARE_ZONE_ID || !e.CLOUDFLARE_API_TOKEN) return false;
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/zones/${e.CLOUDFLARE_ZONE_ID}/purge_cache`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${e.CLOUDFLARE_API_TOKEN}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ files: [url] }),
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (!res.ok) throw new Error(`purge failed: ${res.status}`);
+    return true;
+  } catch (error) {
+    console.error("thumbnail cache purge failed", error);
+    return false;
+  }
+}
+
 /** Delete one stored image. Returns false when it is not ours, storage is off, or the call fails. */
 export async function deleteStoredImage(url: string | null): Promise<boolean> {
   const s = storage();
@@ -130,6 +158,7 @@ export async function deleteStoredImage(url: string | null): Promise<boolean> {
   if (!s || !key) return false;
   try {
     await s.remove(key);
+    await purgeEdgeCache(url!);
     return true;
   } catch (error) {
     console.error("thumbnail delete failed", error);
