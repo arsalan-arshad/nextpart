@@ -68,3 +68,27 @@ describe("ownedKey", () => {
     expect(ownedKey(`https://img.example.com/${key}`, undefined)).toBeNull();
   });
 });
+
+describe("purgeEdgeCache", () => {
+  it("does nothing without Cloudflare settings", async () => {
+    const { purgeEdgeCache } = await import("./thumb-cache");
+    const spy = vi.spyOn(globalThis, "fetch");
+    expect(await purgeEdgeCache("https://i.x/thumbs/a.webp")).toBe(false);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
+  it("posts the URL to the zone purge endpoint", async () => {
+    vi.stubEnv("CLOUDFLARE_ZONE_ID", "zone1");
+    vi.stubEnv("CLOUDFLARE_API_TOKEN", "tok");
+    vi.resetModules();
+    const { purgeEdgeCache } = await import("./thumb-cache");
+    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
+    expect(await purgeEdgeCache("https://i.x/thumbs/a.webp")).toBe(true);
+    const [url, init] = spy.mock.calls[0]!;
+    expect(String(url)).toContain("/zones/zone1/purge_cache");
+    expect(JSON.parse(String((init as RequestInit).body))).toEqual({ files: ["https://i.x/thumbs/a.webp"] });
+    spy.mockRestore();
+    vi.unstubAllEnvs();
+  });
+});

@@ -213,6 +213,7 @@ Instagram thumbnail links are temporary. With the `S3_*` variables set, a thumbn
    - `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` from the token
    - `S3_PUBLIC_URL=https://media.arsalandev.studio` (no trailing slash)
    - `S3_REGION=auto`
+   - Optional, so a deleted or replaced image stops loading right away: `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_API_TOKEN` (a token with only the "Cache Purge" permission on the zone that serves `S3_PUBLIC_URL`). Without them the object is still deleted from R2, but Cloudflare's edge can keep serving its cached copy for a while.
 5. Redeploy. To move thumbnails that already exist, run `pnpm thumbs:cache` once with the same variables in your local `.env.local`.
 
 Creators can also upload a cover for a part (the dashboard shows the button for Instagram parts, and for any part whose preview failed). Uploads are checked by content (JPEG, PNG, WebP or iPhone HEIC, up to 6 MB, shrunk to at most 1280 px), re-encoded to WebP (this removes location and camera data) and limited to 30 per creator per hour. They need the same `S3_*` variables; without them the button reports that uploads are not set up.

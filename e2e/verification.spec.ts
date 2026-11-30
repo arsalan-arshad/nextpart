@@ -41,6 +41,8 @@ test("a creator requests verification, sees the bio code, and gets the badge onc
   // Cancel, then ask again: a fresh request, still just one pending.
   await page.getByRole("button", { name: "Cancel request" }).click();
   await expect(page.getByLabel("Link to your profile")).toBeVisible();
+  // The old "Request sent." result must not linger on the fresh form.
+  await expect(page.getByText("Request sent.")).toHaveCount(0);
   await page.getByLabel("Link to your profile").fill("https://www.instagram.com/e2e.verify/");
   await page.getByRole("button", { name: "Request" }).click();
   await expect(code).toBeVisible();

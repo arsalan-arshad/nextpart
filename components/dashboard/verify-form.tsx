@@ -11,13 +11,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormMessage } from "./form-message";
 
-export function VerifyForm({
-  pending,
-  rejected,
-}: {
+type VerifyFormProps = {
   pending: { platform: string; profileUrl: string; code: string } | null;
   rejected: boolean;
-}) {
+};
+
+// Keyed on the pending state so the request form starts fresh after a cancel
+// instead of keeping the old "Request sent." result.
+export function VerifyForm(props: VerifyFormProps) {
+  return <VerifyFormInner key={props.pending ? "pending" : "idle"} {...props} />;
+}
+
+function VerifyFormInner({ pending, rejected }: VerifyFormProps) {
   const [state, action, busy] = useActionState<FormState, FormData>(requestVerificationAction, {});
   if (pending) {
     return (
