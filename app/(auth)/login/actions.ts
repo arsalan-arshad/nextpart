@@ -7,7 +7,7 @@ import { signIn } from "@/src/server/auth";
 import { rateLimit } from "@/src/server/rate-limit";
 
 /** Email a one-time sign-in link. `back` is where to return on an error. */
-async function send(emailInput: unknown, back: string) {
+async function send(emailInput: unknown, back: string, resent = false) {
   const email = z.string().trim().email().safeParse(emailInput);
   if (!email.success) redirect(`${back}?error=email`);
   // The proxy appends the real client address last; the IP is an in-memory key only.
@@ -22,7 +22,13 @@ async function send(emailInput: unknown, back: string) {
     path: "/login",
     maxAge: 15 * 60,
   });
-  await signIn("email", { email: email.data, redirectTo: "/dashboard" });
+  // Auth.js redirects to /login/check itself; a resend asks it to come back with ?sent=1.
+  await signIn("email", {
+    email: email.data,
+    redirectTo: "/dashboard",
+    ...(resent ? { redirect: false } : {}),
+  });
+  if (resent) redirect("/login/check?sent=1");
 }
 
 export async function requestLink(formData: FormData) {
@@ -32,5 +38,5 @@ export async function requestLink(formData: FormData) {
 export async function resendLink() {
   const email = (await cookies()).get("np_login_email")?.value;
   if (!email) redirect("/login");
-  await send(email, "/login/check");
+  await send(email, "/login/check", true);
 }
