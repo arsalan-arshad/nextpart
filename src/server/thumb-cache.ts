@@ -82,6 +82,9 @@ function storage() {
         signal: AbortSignal.timeout(8000),
       });
       if (!res.ok) throw new Error(`storage PUT failed: ${res.status}`);
+      // Same bytes always mean the same link. If this file was deleted earlier and anyone asked
+      // for the link since, Cloudflare cached that 404 and would keep serving it for a while.
+      await purgeEdgeCache(`${e.S3_PUBLIC_URL!.replace(/\/+$/, "")}/${key}`);
     },
   };
 }
