@@ -118,3 +118,37 @@ describe("storing an upload", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("storing an upload when storage hiccups", () => {
+  const setup = async () => {
+    vi.stubEnv("S3_ENDPOINT", "https://s3.example");
+    vi.stubEnv("S3_BUCKET", "b");
+    vi.stubEnv("S3_ACCESS_KEY_ID", "k");
+    vi.stubEnv("S3_SECRET_ACCESS_KEY", "s");
+    vi.stubEnv("S3_PUBLIC_URL", "https://media.example");
+    vi.resetModules();
+    return (await import("./thumb-cache")).storeUploadedImage;
+  };
+
+  it("retries once after a 5xx and succeeds", async () => {
+    const store = await setup();
+    const spy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response("", { status: 503 }))
+      .mockResolvedValue(new Response("", { status: 200 }));
+    const url = await store({ bytes: Buffer.from("img"), type: "image/webp" });
+    expect(url).toMatch(/^https:\/\/media\.example\/thumbs\//);
+    expect(spy).toHaveBeenCalledTimes(2);
+    spy.mockRestore();
+    vi.unstubAllEnvs();
+  });
+
+  it("does not retry a 403, and reports failure", async () => {
+    const store = await setup();
+    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 403 }));
+    expect(await store({ bytes: Buffer.from("img"), type: "image/webp" })).toBeNull();
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+    vi.unstubAllEnvs();
+  });
+});
