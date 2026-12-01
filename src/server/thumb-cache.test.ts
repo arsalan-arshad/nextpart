@@ -92,3 +92,29 @@ describe("purgeEdgeCache", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("storing an upload", () => {
+  it("clears Cloudflare's cached copy of the link, so a re-upload of a deleted image works", async () => {
+    // Deleting an image and uploading the very same file again reuses the same link. If anyone
+    // asked for that link in between, the edge cached the 404 and would keep serving it.
+    vi.stubEnv("S3_ENDPOINT", "https://s3.example");
+    vi.stubEnv("S3_BUCKET", "b");
+    vi.stubEnv("S3_ACCESS_KEY_ID", "k");
+    vi.stubEnv("S3_SECRET_ACCESS_KEY", "s");
+    vi.stubEnv("S3_PUBLIC_URL", "https://media.example");
+    vi.stubEnv("CLOUDFLARE_ZONE_ID", "zone1");
+    vi.stubEnv("CLOUDFLARE_API_TOKEN", "tok");
+    vi.resetModules();
+    const { storeUploadedImage } = await import("./thumb-cache");
+    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
+    const url = await storeUploadedImage({ bytes: Buffer.from("img"), type: "image/webp" });
+    expect(url).toMatch(/^https:\/\/media\.example\/thumbs\/[0-9a-f]{40}\.webp$/);
+    const first = spy.mock.calls[0]![0];
+    expect(first instanceof Request ? first.method : (spy.mock.calls[0]![1] as RequestInit).method).toBe("PUT");
+    const purge = spy.mock.calls.find(([u]) => String(u).includes("/zones/zone1/purge_cache"));
+    expect(purge).toBeTruthy();
+    expect(JSON.parse(String((purge![1] as RequestInit).body))).toEqual({ files: [url] });
+    spy.mockRestore();
+    vi.unstubAllEnvs();
+  });
+});
