@@ -17,7 +17,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --background: #0d0f1f;
     --foreground: #f2f3fa;
     --card: #15182c;
@@ -29,6 +30,21 @@
     --border: #2a2f50;
     --ring: #8f8fff;
   }
+}
+
+/* Same palette when the visitor picked Dark by hand. Keep in sync with the block above. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0d0f1f;
+  --foreground: #f2f3fa;
+  --card: #15182c;
+  --card-foreground: #f2f3fa;
+  --primary: #8f8fff;
+  --primary-foreground: #0d0f1f;
+  --muted: #1b1f38;
+  --muted-foreground: #aab0cc;
+  --border: #2a2f50;
+  --ring: #8f8fff;
 }
 
 @theme inline {

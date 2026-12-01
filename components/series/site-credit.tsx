@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/theme-toggle";
 import { appOrigin, brand } from "@/src/config/brand";
 
 export function SiteCredit({ reportHref }: { reportHref?: string }) {
@@ -15,6 +16,9 @@ export function SiteCredit({ reportHref }: { reportHref?: string }) {
           </a>
         </>
       )}
+      <div className="mt-3">
+        <ThemeToggle />
+      </div>
     </footer>
   );
 }

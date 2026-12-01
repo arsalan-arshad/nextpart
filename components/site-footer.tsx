@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { appOrigin, brand, githubUrl } from "@/src/config/brand";
 
 export function SiteFooter() {
@@ -32,6 +33,7 @@ export function SiteFooter() {
         </a>
         . Not affiliated with Instagram, TikTok or YouTube.
       </p>
+      <ThemeToggle className="mt-4" />
     </footer>
   );
 }
