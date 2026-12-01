@@ -72,16 +72,32 @@ function storage() {
       if (!res.ok && res.status !== 404) throw new Error(`storage DELETE failed: ${res.status}`);
     },
     put: async (key: string, image: FetchedImage) => {
-      const res = await client.fetch(`${endpoint}/${e.S3_BUCKET}/${key}`, {
-        method: "PUT",
-        body: new Uint8Array(image.bytes),
-        headers: {
-          "content-type": image.type,
-          "cache-control": "public, max-age=31536000, immutable",
-        },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!res.ok) throw new Error(`storage PUT failed: ${res.status}`);
+      // One quick retry: R2 occasionally answers 5xx or drops a connection, and the creator
+      // would otherwise see "saving it failed on our side" for an upload that works a second later.
+      let lastError: unknown;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        if (attempt > 0) await new Promise((r) => setTimeout(r, 300));
+        try {
+          const res = await client.fetch(`${endpoint}/${e.S3_BUCKET}/${key}`, {
+            method: "PUT",
+            body: new Uint8Array(image.bytes),
+            headers: {
+              "content-type": image.type,
+              "cache-control": "public, max-age=31536000, immutable",
+            },
+            signal: AbortSignal.timeout(8000),
+          });
+          if (res.ok) {
+            lastError = null;
+            break;
+          }
+          lastError = new Error(`storage PUT failed: ${res.status}`);
+          if (res.status < 500 && res.status !== 429) break; // our request is wrong; retrying won't help
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      if (lastError) throw lastError;
       // Same bytes always mean the same link. If this file was deleted earlier and anyone asked
       // for the link since, Cloudflare cached that 404 and would keep serving it for a while.
       await purgeEdgeCache(`${e.S3_PUBLIC_URL!.replace(/\/+$/, "")}/${key}`);
