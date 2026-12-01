@@ -155,9 +155,9 @@ export function PartRow({
         <input type="hidden" name="seriesId" value={seriesId} />
         <input type="hidden" name="partId" value={part.id} />
         <ConfirmSubmit
-          variant="ghost"
+          variant="outline"
           size="sm"
-          className="text-red-600"
+          className="w-full border-red-300 text-red-700 hover:bg-red-50 sm:w-auto"
           message={`Delete part ${part.position}${part.title ? ` (“${part.title}”)` : ""}? This can't be undone.`}
         >
           Delete part

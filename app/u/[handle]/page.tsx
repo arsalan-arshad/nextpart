@@ -57,10 +57,10 @@ export default async function ProfilePage({ params }: { params: Params }) {
           mainEntity: { "@type": "Person", name: `@${data.handle}`, url: profileUrl(data.handle) },
         }}
       />
-      <h1 className="text-3xl font-semibold">
+      <h1 className="break-words text-3xl font-semibold">
         @{data.handle} {data.verified && <VerifiedBadge />}
       </h1>
-      {data.bio && <p className="mt-2 text-muted-foreground">{data.bio}</p>}
+      {data.bio && <p className="mt-2 break-words text-muted-foreground">{data.bio}</p>}
 
       {data.series.length === 0 ? (
         <p className="mt-8 text-muted-foreground">No published series yet.</p>
