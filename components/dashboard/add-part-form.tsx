@@ -1,5 +1,6 @@
 "use client";
 
+import { RetryImage } from "@/components/dashboard/retry-image";
 import { useActionState, useState } from "react";
 import { addPartAction, type FormState } from "@/app/(dashboard)/dashboard/actions";
 import { Button } from "@/components/ui/button";
@@ -167,8 +168,7 @@ export function AddPartForm({ seriesId, partCount }: { seriesId: string; partCou
         />
         {thumb && (
           <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={thumb} alt="" className="h-16 w-12 rounded object-cover" />
+            <RetryImage src={thumb} className="h-16 w-12 rounded object-cover" />
             <p className="text-xs text-muted-foreground">
               {uploaded
                 ? "Source: uploaded"
@@ -207,7 +207,11 @@ export function AddPartForm({ seriesId, partCount }: { seriesId: string; partCou
           </select>
         </div>
       )}
-      <FormMessage error={dirty ? undefined : state.error} ok={dirty ? undefined : state.ok} okText="Part added." />
+      <FormMessage
+        error={dirty ? undefined : state.error}
+        ok={dirty ? undefined : state.ok}
+        okText="Part added."
+      />
       {pending && (
         <p role="status" className="text-sm text-muted-foreground">
           Adding the part. This can take a few seconds while we fetch the preview.
