@@ -45,7 +45,7 @@ export default async function AnalyticsPage({
         >
           ← Back to series
         </Link>
-        <h1 className="text-2xl font-semibold">Analytics: {series.title}</h1>
+        <h1 className="wrap-anywhere text-2xl font-semibold">Analytics: {series.title}</h1>
         <p className="text-sm text-muted-foreground">
           Only you can see this. Counts are anonymous: a cookie in the viewer&apos;s browser and an
           approximate country and city. No IP addresses or emails are stored.
@@ -130,7 +130,7 @@ export default async function AnalyticsPage({
                       data-testid={`funnel-${step.position}`}
                       className="border-b border-border"
                     >
-                      <td className="py-2 pr-4">
+                      <td className="wrap-anywhere py-2 pr-4">
                         {step.position}. {step.title ?? `Part ${step.position}`}
                       </td>
                       <td className="py-2 pr-4">{step.uniqueClicks}</td>

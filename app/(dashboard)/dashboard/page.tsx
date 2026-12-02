@@ -107,7 +107,7 @@ export default async function DashboardPage({
                   className="block rounded-lg border border-border p-4 hover:bg-muted"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium">{s.title}</span>
+                    <span className="min-w-0 wrap-anywhere font-medium">{s.title}</span>
                     <span
                       className={`rounded px-2 py-0.5 text-xs ${s.isPublished ? "bg-green-100 text-green-800" : "bg-muted"}`}
                     >

@@ -42,7 +42,7 @@ export default async function EditSeriesPage({
         <Link href="/dashboard" className="text-sm text-muted-foreground underline">
           ← All series
         </Link>
-        <h1 className="text-2xl font-semibold">{series.title}</h1>
+        <h1 className="wrap-anywhere text-2xl font-semibold">{series.title}</h1>
         <p className="text-sm text-muted-foreground">
           {series.isPublished ? "Published" : "Draft (not visible to anyone else)"} · {followers}{" "}
           {followers === 1 ? "follower" : "followers"}

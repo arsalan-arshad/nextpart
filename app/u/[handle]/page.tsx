@@ -57,10 +57,10 @@ export default async function ProfilePage({ params }: { params: Params }) {
           mainEntity: { "@type": "Person", name: `@${data.handle}`, url: profileUrl(data.handle) },
         }}
       />
-      <h1 className="break-words text-3xl font-semibold">
+      <h1 className="wrap-anywhere text-3xl font-semibold">
         @{data.handle} {data.verified && <VerifiedBadge />}
       </h1>
-      {data.bio && <p className="mt-2 break-words text-muted-foreground">{data.bio}</p>}
+      {data.bio && <p className="mt-2 wrap-anywhere text-muted-foreground">{data.bio}</p>}
 
       {data.series.length === 0 ? (
         <p className="mt-8 text-muted-foreground">No published series yet.</p>
@@ -74,7 +74,7 @@ export default async function ProfilePage({ params }: { params: Params }) {
               >
                 <Cover src={s.coverUrl} label="▶" className="aspect-video w-24 shrink-0" />
                 <div className="min-w-0">
-                  <h2 className="font-medium leading-snug">{s.title}</h2>
+                  <h2 className="wrap-anywhere font-medium leading-snug">{s.title}</h2>
                   <p className="text-sm text-muted-foreground">
                     {s.partCount} {s.partCount === 1 ? "part" : "parts"}
                   </p>
