@@ -46,6 +46,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next.js internals and static files.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Skip Next.js internals, static files and /media (images carry no visitor cookie).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|media/).*)"],
 };

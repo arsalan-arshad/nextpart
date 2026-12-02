@@ -212,6 +212,7 @@ Instagram thumbnail links are temporary. With the `S3_*` variables set, a thumbn
    - `S3_BUCKET=nextpart-media`
    - `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` from the token
    - `S3_PUBLIC_URL=https://media.arsalandev.studio` (no trailing slash)
+   - Public pages and the editor load these images through the app itself (`/media/thumbs/<name>`), which streams them from `S3_PUBLIC_URL`, because some visitors' networks reset connections to the Cloudflare-proxied media host in Chrome. The saved links in the database still point at `S3_PUBLIC_URL`, and the browser falls back to that link if `/media` fails.
    - `S3_REGION=auto`
    - Optional, so a deleted or replaced image stops loading right away: `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_API_TOKEN` (a token with only the "Cache Purge" permission on the zone that serves `S3_PUBLIC_URL`). Without them the object is still deleted from R2, but Cloudflare's edge can keep serving its cached copy for a while.
 5. Redeploy. To move thumbnails that already exist, run `pnpm thumbs:cache` once with the same variables in your local `.env.local`.

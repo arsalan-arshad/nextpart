@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { mediaPath } from "@/src/lib/media";
 
 const DELAYS_MS = [800, 1600, 2500, 4000];
 
@@ -26,7 +27,9 @@ export function RetryImage({ src, className }: { src: string; className?: string
     return () => clearTimeout(t);
   }, [state.failed, state.tries]);
 
-  const shown = state.tries === 0 ? src : `${src}${src.includes("?") ? "&" : "?"}r=${state.tries}`;
+  const base = mediaPath(src) ?? src;
+  const shown =
+    state.tries === 0 ? base : `${base}${base.includes("?") ? "&" : "?"}r=${state.tries}`;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img

@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- covers are creator-supplied external URLs */
 import { useState } from "react";
 import { looksLikeImageUrl } from "@/src/modules/series/cover";
+import { mediaPath } from "@/src/lib/media";
 import { cn } from "@/src/lib/utils";
 
 /**
@@ -18,8 +19,13 @@ export function Cover({
   label: string;
   className?: string;
 }) {
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const usable = src && looksLikeImageUrl(src) && failedSrc !== src ? src : null;
+  // Bucket images load through our own domain first (see src/lib/media.ts), then the saved link.
+  const [failed, setFailed] = useState<{ src: string; step: number }>({ src: "", step: 0 });
+  const step = failed.src === src ? failed.step : 0;
+  const proxied = mediaPath(src);
+  const candidates =
+    src && looksLikeImageUrl(src) ? [proxied, src].filter((c): c is string => !!c) : [];
+  const usable = candidates[step] ?? null;
   return (
     <div
       className={cn(
@@ -33,7 +39,7 @@ export function Cover({
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
-          onError={() => setFailedSrc(usable)}
+          onError={() => setFailed({ src: src ?? "", step: step + 1 })}
           className="h-full w-full object-cover"
         />
       ) : (
