@@ -1,5 +1,6 @@
 "use client";
 
+import { RetryImage } from "@/components/dashboard/retry-image";
 import { useActionState, useState } from "react";
 import {
   deletePartAction,
@@ -120,10 +121,7 @@ export function PartRow({
           placeholder="Cover image link (optional)"
           aria-label="Cover image link"
         />
-        {thumb && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" className="h-16 w-12 rounded object-cover" />
-        )}
+        {thumb && <RetryImage src={thumb} className="h-16 w-12 rounded object-cover" />}
         <p className="text-xs text-muted-foreground">
           Cover:{" "}
           {uploaded
