@@ -59,7 +59,7 @@ He posts the Hunt himself.
 Keep it useful, not spammy. One thoughtful post per community, he posts from his own account.
 
 - [ ] r/SideProject — build story, demo GIF, GitHub, honest MVP limits (manual paste, no scraping)
-- [ ] r/InstagramMarketing — "Link a Reel is gone, Series is limited; here is a free tool for ordered parts"
+- Do not post in r/InstagramMarketing: self-promotion is banned there
 - [ ] Optional: r/forhire is the wrong place; r/Entrepreneur or r/makers only if the post is a show-and-tell, not an ad
 - [ ] Do not mention Telegram, CreatorOps vapour, or revenue share
 
@@ -67,7 +67,7 @@ Keep it useful, not spammy. One thoughtful post per community, he posts from his
 
 - [ ] Pallet reel or carousel: "Instagram gave people Series… just not us 😭" + short link to a real series
 - [ ] Nana Dot post if a series exists for her
-- [ ] LinkedIn (English): same story, slightly more product-y, link to the app and GitHub. Hashtags only if they still fit his usual style (`#buildinpublic` is enough)
+- [ ] LinkedIn (English): Arsalan's own final post (no draft kept in `docs/launch-drafts.md`)
 - [ ] Pin the series short link in bio while the first campaign runs
 
 ## 6. After it is live
