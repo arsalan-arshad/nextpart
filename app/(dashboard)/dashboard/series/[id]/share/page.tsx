@@ -32,7 +32,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
         >
           ← Back to series
         </Link>
-        <h1 className="text-2xl font-semibold">Share: {series.title}</h1>
+        <h1 className="wrap-anywhere text-2xl font-semibold">Share: {series.title}</h1>
       </div>
 
       {(!series.isPublished || !handle) && (

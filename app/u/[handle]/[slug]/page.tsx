@@ -143,11 +143,13 @@ export default async function SeriesPage({
           </a>
           {data.ownerVerified && <VerifiedBadge className="ml-2" />}
         </p>
-        <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">
+        <h1 className="wrap-anywhere text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">
           {data.title}
         </h1>
         {data.description && (
-          <p className="whitespace-pre-line text-muted-foreground">{data.description}</p>
+          <p className="wrap-anywhere whitespace-pre-line text-muted-foreground">
+            {data.description}
+          </p>
         )}
       </header>
 
@@ -173,7 +175,7 @@ export default async function SeriesPage({
                 <p className="text-xs text-muted-foreground">
                   Part {part.position} · {PLATFORM_LABEL[part.platform] ?? part.platform}
                 </p>
-                <h2 className="font-display text-lg font-bold leading-snug">
+                <h2 className="wrap-anywhere font-display text-lg font-bold leading-snug">
                   {part.title ?? `Part ${part.position}`}
                 </h2>
               </div>

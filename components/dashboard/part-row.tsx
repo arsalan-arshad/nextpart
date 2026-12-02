@@ -54,7 +54,7 @@ export function PartRow({
           <span className="mr-2 inline-block rounded bg-muted px-2 py-0.5 text-xs font-medium capitalize">
             {part.platform}
           </span>
-          <span className="text-sm font-medium">
+          <span className="min-w-0 wrap-anywhere text-sm font-medium">
             Part {part.position}
             {part.title ? `: ${part.title}` : ""}
           </span>
