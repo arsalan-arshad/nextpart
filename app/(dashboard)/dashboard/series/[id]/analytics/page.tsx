@@ -1,3 +1,4 @@
+import { cleanPartTitle } from "@/src/modules/series/part-title";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -131,7 +132,7 @@ export default async function AnalyticsPage({
                       className="border-b border-border"
                     >
                       <td className="wrap-anywhere py-2 pr-4">
-                        {step.position}. {step.title ?? `Part ${step.position}`}
+                        {step.position}. {cleanPartTitle(step.title) ?? `Part ${step.position}`}
                       </td>
                       <td className="py-2 pr-4">{step.uniqueClicks}</td>
                       <td className="py-2 pr-4">{step.totalClicks}</td>

@@ -13,6 +13,7 @@ import { ConfirmSubmit } from "./confirm-submit";
 import { Input } from "@/components/ui/input";
 import { FormMessage } from "./form-message";
 import { ThumbnailUpload } from "./thumbnail-upload";
+import { cleanPartTitle, partLabel } from "@/src/modules/series/part-title";
 
 export interface PartRowData {
   id: string;
@@ -55,8 +56,7 @@ export function PartRow({
             {part.platform}
           </span>
           <span className="min-w-0 wrap-anywhere text-sm font-medium">
-            Part {part.position}
-            {part.title ? `: ${part.title}` : ""}
+            {partLabel(part.position, part.title)}
           </span>
           <a
             href={part.url}
@@ -104,7 +104,7 @@ export function PartRow({
         <input type="hidden" name="thumbnailSource" value={uploaded ? "upload" : "url"} />
         <Input
           name="title"
-          defaultValue={part.title ?? ""}
+          defaultValue={cleanPartTitle(part.title) ?? ""}
           maxLength={200}
           required
           aria-label="Part title"
@@ -156,7 +156,7 @@ export function PartRow({
           variant="outline"
           size="sm"
           className="w-full border-red-300 text-red-700 hover:bg-red-50 sm:w-auto"
-          message={`Delete part ${part.position}${part.title ? ` (“${part.title}”)` : ""}? This can't be undone.`}
+          message={`Delete part ${part.position}${cleanPartTitle(part.title) ? ` (“${cleanPartTitle(part.title)}”)` : ""}? This can't be undone.`}
         >
           Delete part
         </ConfirmSubmit>
