@@ -147,6 +147,28 @@ describe.skipIf(!url)("series repository (integration)", () => {
     expect(list.map((p) => p.title)).toEqual(["P7", "P5", "P1", "P4", "P2", "P3", "P6"]);
   });
 
+  it("refuses a link that is already a part, unless told to add it anyway", async () => {
+    const repo = await import("./series-repository");
+    const tag = randomUUID().slice(0, 8);
+    const u = await newUser(`dup.${tag}`);
+    const s = await repo.createSeries(u.id, { title: "Dup", slug: "dup-series" });
+    const other = await repo.createSeries(u.id, { title: "Other", slug: "dup-other" });
+    const link = "https://www.youtube.com/shorts/abcdef61";
+    await repo.addPart(u.id, s.id, { url: link, title: "One" });
+
+    // Tracking parameters do not make it a different video.
+    await expect(repo.addPart(u.id, s.id, { url: `${link}?si=abc` })).rejects.toMatchObject({
+      code: "PART_DUPLICATE",
+      message: "This link is already part 1 of this series.",
+    });
+    expect(await repo.listParts(s.id)).toHaveLength(1);
+
+    // The same video in another series is fine, and so is adding it anyway.
+    await repo.addPart(u.id, other.id, { url: link });
+    const again = await repo.addPart(u.id, s.id, { url: link, allowDuplicate: true });
+    expect(again.position).toBe(2);
+  });
+
   it("blocks publish without a handle", async () => {
     const repo = await import("./series-repository");
     const u = await newUser();

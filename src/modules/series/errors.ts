@@ -7,6 +7,7 @@ export type SeriesErrorCode =
   | "SLUG_TAKEN"
   | "PART_URL_INVALID"
   | "PART_URL_HOST_NOT_ALLOWED"
+  | "PART_DUPLICATE"
   | "SERIES_NOT_FOUND"
   | "PART_NOT_FOUND"
   | "PUBLISH_NEEDS_HANDLE"

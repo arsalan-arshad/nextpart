@@ -7,6 +7,7 @@ import {
   SeriesError,
   applyOrder,
   checkPublishable,
+  findDuplicatePart,
   generateUniqueShortCode,
   normalizePartUrl,
   validateHandle,
@@ -212,6 +213,8 @@ export interface PartInput {
   thumbnailSource?: "oembed" | "og" | "upload" | "url" | "none";
   /** 1-based slot to insert at; later parts move down. Missing or too big means the end. */
   position?: number;
+  /** Add a link that is already one of this series' parts. Without it that is refused. */
+  allowDuplicate?: boolean;
 }
 
 export async function listParts(seriesId: string, db: Db | Tx = getDb()): Promise<Part[]> {
@@ -247,6 +250,15 @@ export async function addPart(
       .select({ n: count() })
       .from(parts)
       .where(eq(parts.seriesId, seriesId));
+    if (!input.allowDuplicate) {
+      const same = findDuplicatePart(await listParts(seriesId, tx), url.value.url);
+      if (same) {
+        throw new SeriesError(
+          "PART_DUPLICATE",
+          `This link is already part ${same.position} of this series.`,
+        );
+      }
+    }
     const wanted = Number.isInteger(input.position) ? (input.position as number) : n + 1;
     const slot = Math.min(Math.max(wanted, 1), n + 1);
     if (slot <= n) {
