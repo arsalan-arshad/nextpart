@@ -156,7 +156,7 @@ Environment variables are listed in `.env.example`. Never put real values in tha
 - **Uploads:** if cover uploads are enabled, allow image types only, cap file size (e.g. 2 MB), scan/reject SVG with script if you accept SVG (prefer PNG/JPEG/WebP). Default MVP can use a pasted cover URL plus optional S3-compatible / R2 storage.
 - **PII:** follow emails are PII. Confirm tokens and unsubscribe tokens must be unguessable. Hash tokens at rest if you can do so without breaking Auth.js. Always offer unsubscribe.
 - **Analytics:** anonymous `visitor_id` cookie (UUID, first-party, not used to identify a person). No advertising pixels in the MVP. Exception: optional PostHog (free tier) for the site owner's own product analytics, enabled only by `NEXT_PUBLIC_POSTHOG_KEY`, memory persistence (no cookies), no autocapture or replay, and never on viewer pages (`/@…`, `/u/…`, `/s/…`).
-- **CSP / headers:** sensible baseline in `next.config` once the app is served on the custom domain (don't break embeds if we only deep-link out; MVP does not have to iframe Instagram).
+- **CSP / headers:** baseline security headers live in `src/config/security-headers.ts` and are applied to every route from `next.config.ts` (frame-ancestors none, nosniff, referrer and permissions policy, HSTS). The CSP there deliberately does not restrict scripts or styles; a script-restricting CSP needs per-request nonces and is a separate change. We only deep-link out and never iframe Instagram, so nothing needs to be framed.
 
 ## 8. CreatorOps merge (keep this clean)
 
