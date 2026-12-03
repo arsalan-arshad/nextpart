@@ -47,6 +47,11 @@ export default async function EditSeriesPage({
           {series.isPublished ? "Published" : "Draft (not visible to anyone else)"} · {followers}{" "}
           {followers === 1 ? "follower" : "followers"}
         </p>
+        <p className="text-sm">
+          <Link href={`/dashboard/series/${series.id}/preview`} className="underline">
+            Preview how viewers will see it
+          </Link>
+        </p>
       </div>
 
       {error && (
