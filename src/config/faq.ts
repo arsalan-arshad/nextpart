@@ -18,7 +18,7 @@ export const FAQ: readonly { q: string; a: string }[] = [
   },
   {
     q: "Does it work with TikTok and YouTube Shorts?",
-    a: "Yes. One series can mix Instagram Reels, TikToks and YouTube Shorts. Titles and thumbnails are fetched automatically for YouTube and TikTok; Instagram previews may need to be entered by hand.",
+    a: "Yes. One series can mix Instagram Reels, TikToks and YouTube Shorts. Only YouTube links fill in the title and cover automatically. For Instagram and TikTok parts you type the title and upload the cover yourself.",
   },
   {
     q: "Do viewers need an account?",
