@@ -97,7 +97,11 @@ export function WatchLink({
       className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 sm:w-auto"
       onClick={(e) => {
         try {
-          window.localStorage.setItem(progressKey(seriesId), serializeProgress(partId, position));
+          const previous = parseProgress(window.localStorage.getItem(progressKey(seriesId)));
+          window.localStorage.setItem(
+            progressKey(seriesId),
+            serializeProgress(partId, position, new Date(), previous),
+          );
           window.dispatchEvent(new Event("nextpart:progress"));
         } catch {
           // Progress is a convenience; never block the click.
