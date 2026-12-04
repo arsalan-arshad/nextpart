@@ -6,4 +6,5 @@ export * from "./part-url";
 export * from "./publish";
 export * from "./reorder";
 export * from "./cover";
+export * from "./duplicate-part";
 export * from "./part-title";

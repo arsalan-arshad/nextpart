@@ -19,6 +19,8 @@ import * as verification from "@/src/server/verification-repository";
 export interface FormState {
   error?: string;
   ok?: boolean;
+  /** The link is already a part of this series, so the form offers an Add anyway button. */
+  duplicate?: boolean;
 }
 
 async function requireUserId(): Promise<string> {
@@ -179,6 +181,8 @@ const partFields = z.object({
   thumbnailSource: z.enum(["oembed", "og", "url", "upload", "none"]).catch("none"),
   // Empty means "at the end".
   position: z.coerce.number().int().min(1).max(500).optional().catch(undefined),
+  // Sent by the Add anyway button only.
+  allowDuplicate: z.literal("1").optional().catch(undefined),
 });
 
 export async function addPartAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -221,6 +225,7 @@ export async function addPartAction(_prev: FormState, formData: FormData): Promi
       title,
       thumbnailUrl,
       position: d.position,
+      allowDuplicate: d.allowDuplicate === "1",
       // A cover is "fetched" only if the preview supplied it; a hand-pasted one is "url".
       thumbnailSource: thumbnailUrl
         ? coverSource === "upload" && !isOwnStorageUrl(thumbnailUrl)
@@ -231,7 +236,12 @@ export async function addPartAction(_prev: FormState, formData: FormData): Promi
         : "none",
     });
   } catch (error) {
-    return { error: message(error) };
+    return {
+      error: message(error),
+      ...(error instanceof SeriesError && error.code === "PART_DUPLICATE"
+        ? { duplicate: true }
+        : {}),
+    };
   }
   revalidatePath(`/dashboard/series/${d.seriesId}`);
   return { ok: true };

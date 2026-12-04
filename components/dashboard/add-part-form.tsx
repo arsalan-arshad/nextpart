@@ -220,9 +220,22 @@ export function AddPartForm({ seriesId, partCount }: { seriesId: string; partCou
           Adding the part. This can take a few seconds while we fetch the preview.
         </p>
       )}
-      <Button type="submit" disabled={pending} aria-busy={pending}>
-        {pending ? "Adding…" : "Add part"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={pending} aria-busy={pending}>
+          {pending ? "Adding…" : "Add part"}
+        </Button>
+        {state.duplicate && !dirty && (
+          <Button
+            type="submit"
+            name="allowDuplicate"
+            value="1"
+            variant="outline"
+            disabled={pending}
+          >
+            Add anyway
+          </Button>
+        )}
+      </div>
     </form>
   );
 }
