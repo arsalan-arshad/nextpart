@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Cover } from "@/components/series/cover";
 import { pickCover } from "@/src/modules/series/cover";
+import { cleanPartTitle } from "@/src/modules/series/part-title";
 import { requireSessionUserId } from "@/src/server/session";
 import { getOwnedSeries, getUserHandle, listParts } from "@/src/server/series-repository";
 
@@ -90,7 +91,7 @@ export default async function PreviewSeriesPage({ params }: { params: Promise<{ 
                     Part {part.position} · {PLATFORM_LABEL[part.platform] ?? part.platform}
                   </p>
                   <h2 className="wrap-anywhere font-display text-lg font-bold leading-snug">
-                    {part.title ?? `Part ${part.position}`}
+                    {cleanPartTitle(part.title) ?? `Part ${part.position}`}
                   </h2>
                 </div>
                 <a
