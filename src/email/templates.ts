@@ -1,4 +1,5 @@
 import type { MailMessage } from "@/src/server/mailer";
+import { partLabel } from "@/src/modules/series/part-title";
 
 function esc(value: string): string {
   return value
@@ -43,9 +44,7 @@ export function partAddedEmail(input: {
   unsubscribeUrl: string;
 }): MailMessage {
   const { seriesTitle, partPosition, seriesUrl, unsubscribeUrl } = input;
-  const label = input.partTitle
-    ? `Part ${partPosition}: ${input.partTitle}`
-    : `Part ${partPosition}`;
+  const label = partLabel(partPosition, input.partTitle);
   return {
     to: input.to,
     subject: `New part of "${seriesTitle}"`,

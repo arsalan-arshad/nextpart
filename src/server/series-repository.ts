@@ -7,6 +7,7 @@ import {
   SeriesError,
   applyOrder,
   checkPublishable,
+  cleanPartTitle,
   generateUniqueShortCode,
   normalizePartUrl,
   validateHandle,
@@ -267,7 +268,7 @@ export async function addPart(
         position: slot,
         platform: url.value.platform,
         url: url.value.url,
-        title: input.title?.trim() || null,
+        title: cleanPartTitle(input.title),
         thumbnailUrl: input.thumbnailUrl ?? null,
         thumbnailSource: input.thumbnailSource ?? "none",
       })
@@ -299,7 +300,7 @@ export async function updatePart(
     patch.url = url.value.url;
     patch.platform = url.value.platform;
   }
-  if (input.title !== undefined) patch.title = input.title?.trim() || null;
+  if (input.title !== undefined) patch.title = cleanPartTitle(input.title);
   if (input.thumbnailUrl !== undefined) patch.thumbnailUrl = input.thumbnailUrl;
   if (input.thumbnailSource !== undefined) patch.thumbnailSource = input.thumbnailSource;
 

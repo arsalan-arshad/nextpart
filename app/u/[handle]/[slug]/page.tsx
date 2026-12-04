@@ -12,6 +12,7 @@ import { appOrigin, profileUrl, seriesUrl, shortOrigin } from "@/src/config/bran
 import { JsonLd } from "@/src/lib/jsonld";
 import { ogImage } from "@/src/lib/og-meta";
 import { pickCover } from "@/src/modules/series/cover";
+import { cleanPartTitle } from "@/src/modules/series/part-title";
 import { parseVisitorId, VISITOR_COOKIE } from "@/src/lib/visitor";
 import { classifySource } from "@/src/modules/analytics";
 import { recordPageView } from "@/src/server/analytics-repository";
@@ -108,7 +109,7 @@ export default async function SeriesPage({
           itemListElement: data.parts.map((p) => ({
             "@type": "ListItem",
             position: p.position,
-            name: p.title ?? `Part ${p.position}`,
+            name: cleanPartTitle(p.title) ?? `Part ${p.position}`,
             url: `${pageUrl}#part-${p.position}`,
           })),
         },
@@ -176,7 +177,7 @@ export default async function SeriesPage({
                   Part {part.position} · {PLATFORM_LABEL[part.platform] ?? part.platform}
                 </p>
                 <h2 className="wrap-anywhere font-display text-lg font-bold leading-snug">
-                  {part.title ?? `Part ${part.position}`}
+                  {cleanPartTitle(part.title) ?? `Part ${part.position}`}
                 </h2>
               </div>
               <WatchLink seriesId={data.id} partId={part.id} position={part.position}>
