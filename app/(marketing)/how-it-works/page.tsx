@@ -17,7 +17,7 @@ const STEPS = [
   },
   {
     name: "Paste your part links",
-    text: "Add the link to each Reel, TikTok or YouTube Short in order. Titles and thumbnails are fetched when the platform allows it, otherwise you type them.",
+    text: "Add the link to each Reel, TikTok or YouTube Short in order. YouTube links fill in the title and cover for you. For Reels and TikToks you type the title and upload a cover.",
   },
   {
     name: "Publish and share one link",

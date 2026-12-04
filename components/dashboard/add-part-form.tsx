@@ -150,6 +150,9 @@ export function AddPartForm({ seriesId, partCount }: { seriesId: string; partCou
           required={!isYouTube}
           placeholder={isYouTube ? "Leave empty to use the YouTube title" : undefined}
         />
+        <p className="text-xs text-muted-foreground">
+          Parts are numbered for you, so leave out &quot;Part 1&quot;.
+        </p>
       </div>
       <div className="space-y-2">
         <Label htmlFor="part-thumb">Cover image link (optional)</Label>
