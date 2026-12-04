@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SECURITY_HEADERS } from "./security-headers";
+import { MEDIA_HEADERS, SECURITY_HEADERS } from "./security-headers";
 
 const get = (k: string) =>
   SECURITY_HEADERS.find((h) => h.key.toLowerCase() === k.toLowerCase())?.value;
@@ -37,5 +37,11 @@ describe("SECURITY_HEADERS", () => {
       expect(SECURITY_HEADERS.filter((h) => h.key === k)).toHaveLength(1);
     }
     expect(get("strict-transport-security")).not.toMatch(/includeSubDomains|preload/);
+  });
+
+  it("serves media with a policy that allows nothing", () => {
+    expect(MEDIA_HEADERS).toEqual([
+      { key: "Content-Security-Policy", value: "default-src 'none'; sandbox" },
+    ]);
   });
 });
