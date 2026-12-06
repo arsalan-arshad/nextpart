@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { appOrigin, brand, githubUrl } from "@/src/config/brand";
+import { brand, githubUrl } from "@/src/config/brand";
 
 export function SiteFooter() {
   const link = "underline underline-offset-4 hover:text-foreground";
@@ -22,8 +22,8 @@ export function SiteFooter() {
         <a href={githubUrl()} className={link} rel="noopener noreferrer">
           GitHub
         </a>
-        <a href={appOrigin()} className={link}>
-          {new URL(appOrigin()).host}
+        <a href={brand.authorSite} className={link} rel="noopener noreferrer">
+          {new URL(brand.authorSite).host}
         </a>
       </nav>
       <p className="mt-3">
