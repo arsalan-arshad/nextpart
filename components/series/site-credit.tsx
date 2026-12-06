@@ -16,6 +16,10 @@ export function SiteCredit({ reportHref }: { reportHref?: string }) {
           </a>
         </>
       )}
+      {" · "}
+      <a href={brand.authorSite} rel="noopener noreferrer" className="underline underline-offset-2">
+        {new URL(brand.authorSite).host}
+      </a>
       <div className="mt-3">
         <ThemeToggle />
       </div>

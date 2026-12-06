@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { appOrigin, brand, githubUrl } from "@/src/config/brand";
+import { liveExamples } from "@/src/config/examples";
 import { JsonLd } from "@/src/lib/jsonld";
 import { ogImage } from "@/src/lib/og-meta";
 import { auth } from "@/src/server/auth";
@@ -134,6 +135,35 @@ export default async function HomePage() {
             An illustration, not a real series.
           </figcaption>
         </figure>
+
+        {liveExamples().length > 0 && (
+          <div className="max-w-md space-y-3" aria-labelledby="examples-heading">
+            <h2 id="examples-heading" className="text-lg font-bold">
+              Live examples
+            </h2>
+            <ul className="space-y-2">
+              {liveExamples().map((e) => (
+                <li key={e.code}>
+                  <a
+                    href={e.href}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 hover:bg-muted"
+                  >
+                    <span className="min-w-0">
+                      <span className="wrap-anywhere block font-semibold">{e.title}</span>
+                      <span className="wrap-anywhere block text-sm text-muted-foreground">
+                        {e.by}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-sm font-medium">Open</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-muted-foreground">
+              Real series with real parts. This is what your viewers see.
+            </p>
+          </div>
+        )}
       </section>
 
       <section className="space-y-4">

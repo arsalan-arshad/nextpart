@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { ThemeIconToggle } from "@/components/theme-toggle";
 
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const link =
@@ -16,6 +17,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         <Link href="/faq" className={`${link} hidden sm:inline`}>
           FAQ
         </Link>
+        <ThemeIconToggle />
         <Link
           href={signedIn ? "/dashboard" : "/login"}
           className="rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium hover:bg-muted"

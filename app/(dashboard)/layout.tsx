@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { SiteFooter } from "@/components/site-footer";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { brand } from "@/src/config/brand";
@@ -37,6 +38,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
       </header>
       {children}
+      <SiteFooter />
     </div>
   );
 }
