@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { appOrigin, brand, githubUrl } from "@/src/config/brand";
-import { liveExamples } from "@/src/config/examples";
+import { DEMO_VIDEOS, liveExamples } from "@/src/config/examples";
 import { JsonLd } from "@/src/lib/jsonld";
 import { ogImage } from "@/src/lib/og-meta";
 import { auth } from "@/src/server/auth";
@@ -162,6 +162,34 @@ export default async function HomePage() {
             <p className="text-xs text-muted-foreground">
               Real series with real parts. This is what your viewers see.
             </p>
+          </div>
+        )}
+
+        {DEMO_VIDEOS.length > 0 && (
+          <div className="max-w-md space-y-3" aria-labelledby="demos-heading">
+            <h2 id="demos-heading" className="text-lg font-bold">
+              Demo videos
+            </h2>
+            <ul className="space-y-2">
+              {DEMO_VIDEOS.map((v) => (
+                <li key={v.url}>
+                  <a
+                    href={v.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 hover:bg-muted"
+                  >
+                    <span className="min-w-0">
+                      <span className="wrap-anywhere block font-semibold">{v.title}</span>
+                      <span className="wrap-anywhere block text-sm text-muted-foreground">
+                        {v.by}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-sm font-medium">Watch on Instagram</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </section>
